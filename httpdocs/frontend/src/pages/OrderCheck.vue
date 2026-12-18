@@ -7,27 +7,28 @@
         <h1>{{ t('Würdest du das freigeben?', 'Would you approve this?') }}</h1>
         <p>{{ t('Die Werkstatt hat sechs Rohre bestellt. Vergleiche die Antwort des Lieferanten mit der Bestellung und entscheide, wie es weitergeht.', 'The workshop ordered six pipes. Compare the supplier’s reply with the order and decide what to do next.') }}</p>
       </div>
-      <PipeBundle class="illustration" :count="illustratedCount" />
+      <PipeBundle v-if="illustratedCount" class="illustration" :count="illustratedCount" />
     </header>
 
     <div class="cases" role="group" :aria-label="t('Testfall auswählen','Select a scenario')">
-      <button v-for="(label, key) in cases" :key="key" :aria-pressed="scenario === key" @click="load(key)">{{ label }}</button>
+      <button v-for="(label, key) in cases" :key="key" :aria-pressed="scenario === key && !edited" @click="load(key)">{{ label }}</button>
     </div>
 
     <div class="sheet glass-card">
       <div class="item">
         <span class="number">01</span>
-        <PipeBundle class="mini" :count="illustratedCount" />
+        <PipeBundle v-if="illustratedCount" class="mini" :count="illustratedCount" />
         <div><h2>{{ t('Edelstahlrohr','Stainless steel pipe') }}</h2>
           <p>{{ t('88,9 × 4 mm · Werkstoff 1.4571','88.9 × 4 mm · Grade 1.4571') }}</p>
         </div>
-        <button class="reset" @click="load(scenario === 'custom' ? 'extra' : scenario)">{{ t('↺ Zurücksetzen','↺ Reset') }}</button>
+        <button class="reset" @click="load(scenario)">{{ t('↺ Zurücksetzen','↺ Reset') }}</button>
       </div>
       <div class="source">
         <h3>{{ t('Bestätigung im Wortlaut · Beispiel', 'Confirmation text · Example') }}</h3>
-        <p>{{ t('„Wir bestätigen die Lieferung von', '“We confirm delivery of') }}
-          <strong>{{ form.quantity.trim() || '…' }}</strong> {{ t('Edelstahlrohren','stainless steel pipes') }}<template v-if="form.standard.trim()"> {{ t('nach','to') }} <strong>{{ form.standard }}</strong></template>.
-          {{ t('Positionspreis','Line total') }} <strong>{{ display('price',form.price) }}</strong>.{{ t('“','”') }}</p>
+        <p>{{ t('„Wir bestätigen folgende Position.', '“We confirm the following item.') }}
+          {{ t('Edelstahlrohr', 'Stainless steel pipe') }}<template v-if="form.standard.trim()">{{ t(' nach ', ' to ') }}<strong>{{ form.standard }}</strong></template>
+          · {{ t('Menge', 'Quantity') }} <strong>{{ form.quantity.trim() || '…' }}</strong>
+          · {{ t('Positionspreis','Line total') }} <strong>{{ display('price',form.price) }}</strong>.{{ t('“','”') }}</p>
       </div>
 
       <div class="comparison">
@@ -98,11 +99,12 @@ const cases = computed(() => ({
 const form = ref({})
 const scenario = ref('')
 const recorded = ref(false)
+const edited = ref(false)
 const log = ref([])
 const failed = computed(() => scenario.value === 'unclear')
 const rows = computed(() => inspect(form.value, failed.value))
 const issues = computed(() => rows.value.filter(r => r.status !== 'match'))
-const illustratedCount = computed(() => ['6', '7'].includes(form.value.quantity) ? Number(form.value.quantity) : 6)
+const illustratedCount = computed(() => /^[1-7]$/.test(form.value.quantity.trim()) ? Number(form.value.quantity) : 0)
 const verdict = computed(() => {
   if (failed.value) return t('Auswertung unklar','Unclear extraction')
   if (!issues.value.length) return t('Bereit zur Freigabe','Ready for approval')
@@ -112,6 +114,7 @@ const action = computed(() => issues.value.length ? t('Rückfrage vorbereiten','
 
 function load(key) {
   scenario.value = key
+  edited.value = false
   form.value = { ...examples[key] }
   if (en.value) form.value.price = form.value.price.replace(',', '.')
   recorded.value = false
@@ -120,11 +123,11 @@ watch(en, () => { log.value = []; load('extra') }, { immediate:true })
 function change(field, value) {
   form.value[field] = value
   recorded.value = false
-  scenario.value = 'custom'
+  edited.value = true
 }
 function display(field, raw) {
   if (!raw.trim()) return '…'
-  return field === 'price' ? t(raw + ' €', '€' + raw.replace(',', '.')) : raw
+  return field === 'price' ? t(raw + '\u00a0€', '€' + raw.replace(',', '.')) : raw
 }
 function hint({ field, status }) {
   if (status === 'invalid') return field === 'price' ? t('Betrag mit bis zu 2 Nachkommastellen','Amount with up to 2 decimals') : t('1 bis 9999 Stück','1 to 9999 units')
