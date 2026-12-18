@@ -32,8 +32,8 @@
   --accent: var(--accent-h) var(--accent-s) var(--accent-l);
   --accent-foreground: 0 0% 98%;
   --accent-text: #00111a;
-  --accent-default: var(--accent-yellow);
-  --accent-rgb-default: 240, 195, 60;
+  --accent-default: var(--accent-red);
+  --accent-rgb-default: 255, 83, 83;
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 98%;
   --border: 0 0% 14.9%;
@@ -60,15 +60,15 @@
 .accent-theme-purple { --accent-raw: var(--accent-purple); --accent-rgb: 159, 110, 245; }
 .accent-theme-teal { --accent-raw: var(--accent-teal); --accent-rgb: 18, 179, 166; }
 
-html, body, #app { height: 100%; }
+html, body, #app { min-height: 100%; }
 body {
   @apply bg-background text-foreground;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", Helvetica, Arial, sans-serif;
   hyphens: auto;
   word-break: break-word;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
-html { overflow-x: hidden; }
+html { overflow-x: clip; }
 .pb-20{ padding-bottom: 2rem; } /* override tailwind default (5rem) */
 .page-bottom-gap{ padding-bottom: 2rem; }
 
@@ -109,39 +109,6 @@ html { overflow-x: hidden; }
     radial-gradient(ellipse at 20% 20%, rgba(255,255,255,.06), transparent 40%),
     radial-gradient(ellipse at 80% 80%, rgba(var(--accent-rgb, var(--accent-rgb-default)), .12), transparent 45%);
   opacity:.9;
-}
-.snow-canvas{
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity .6s ease;
-}
-.holiday-theme .snow-canvas{
-  opacity: .45;
-}
-
-.theme-debug{
-  position: fixed;
-  bottom: 14px;
-  left: 14px;
-  z-index: 400;
-  background: rgba(0,0,0,.6);
-  color: #eaf6f7;
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid rgba(255,255,255,.12);
-  box-shadow: 0 10px 25px rgba(0,0,0,.35);
-  font-size: 12px;
-}
-.theme-debug select{
-  margin-left: 6px;
-  background: rgba(255,255,255,.1);
-  color: #fff;
-  border: 1px solid rgba(255,255,255,.2);
-  border-radius: 6px;
-  padding: 4px 6px;
 }
 
 /* Per-page auto-contrast helpers */
@@ -195,15 +162,6 @@ html { overflow-x: hidden; }
   display:grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr));
   gap: 12px;
 }
-.trust-card{
-  background: rgba(8,12,16,.8);
-  border:1px solid rgba(255,255,255,.08);
-  border-radius: 14px;
-  padding: 14px 16px; gap:10px; align-items:flex-start;
-  transition: border-color .2s ease, transform .25s ease;
-}
-.trust-card:hover{ border-color: rgba(var(--accent-rgb, var(--accent-rgb-default)), .6); transform: translateY(-4px) scale(1.02); box-shadow: 0 12px 30px rgba(0,0,0,.35); }
-
 .accent-divider{
   height:1px; width:100%;
   background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb, var(--accent-rgb-default)), .6), transparent);
@@ -219,7 +177,15 @@ html { overflow-x: hidden; }
   color: rgba(var(--accent-rgb, var(--accent-rgb-default)), 1);
 }
 
-/* Holiday theme (auto-enabled via store.applyHolidayTheme) 
+:focus-visible { outline: 3px solid var(--accent-raw); outline-offset: 3px }
+main:focus { outline: none }
+html:has(dialog[open],.contact-overlay) { overflow: hidden }
+.app-root.halloween { --season-glow: #9c58f052 }
+.app-root.easter { --season-glow: #51dcb947 }
+.app-root:is(.halloween,.easter) .site-bg::after {
+  background: radial-gradient(ellipse at 50% 12%, var(--season-glow), transparent 68%);
+}
+/* Holiday theme
 credit: https://codepen.io/ethankenneth/pen/powbjOx */
 :root {
   --holiday-accent-raw: #a61715;
@@ -253,7 +219,7 @@ credit: https://codepen.io/ethankenneth/pen/powbjOx */
   isolation: isolate;
   overflow: visible;
   background: linear-gradient(145deg, rgba(var(--accent-rgb, var(--holiday-accent-rgb)), .8), rgba(var(--accent-rgb, var(--holiday-accent-rgb)), 1) 60%);
-  color: #ffffff;
+  color: var(--accent-text);
   border-radius: 15px;
   border: 1px solid rgba(var(--accent-rgb, var(--holiday-accent-rgb)), .78);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
@@ -263,7 +229,7 @@ credit: https://codepen.io/ethankenneth/pen/powbjOx */
     inset 0 80px 80px -40px rgba(var(--accent-rgb, var(--holiday-accent-rgb)), .7),
     1px 1px 3px rgba(0, 0, 0, 0.75),
     0 12px 32px rgba(var(--holiday-accent-rgb, 166, 23, 21), .35);
-  transition: 500ms linear;
+  transition: box-shadow .5s linear, text-shadow .5s linear;
 }
 :root.holiday-theme :is(.cta.primary, .cta-red, .menu-contact-link, .glass-btn, .accent-close-btn)::before{
   content: "";
@@ -311,7 +277,7 @@ credit: https://codepen.io/ethankenneth/pen/powbjOx */
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  z-index: 310;
+  z-index: -1;
 }
 .holiday-theme .holiday-tree::after{
   content: '🎄';
@@ -319,4 +285,13 @@ credit: https://codepen.io/ethankenneth/pen/powbjOx */
   line-height: 1;
   filter: drop-shadow(0 10px 20px rgba(0,0,0,.45));
   opacity: .25;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

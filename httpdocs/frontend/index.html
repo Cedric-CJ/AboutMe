@@ -2,15 +2,23 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
-    <title>Cedric Arnhold – Portfolio</title>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#0f5d5a" />
-    <meta name="msapplication-navbutton-color" content="#0f5d5a" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prozessautomatisierung mit Cedric Arnhold · Specialcode.de</title>
+    <meta name="description" content="Ich bin Cedric Arnhold. Ich helfe kleinen Betrieben, Abläufe zu analysieren und Möglichkeiten zur Prozessautomatisierung zu erkennen. Auch bei Fragen zu IT, Sicherheit, Datenschutz und deiner Website bin ich eine erste Anlaufstelle." />
+    <link rel="icon" href="/mark.svg?v=4" type="image/svg+xml" />
+    <meta name="theme-color" content="#0a141e" />
+    <style>
+      body { margin: 0; background: #0a141e }
+      #boot { position: fixed; inset: 0; z-index: 9999; background: radial-gradient(ellipse at 50% 48%, #102d3c, #07131f 66%); color: #f3f9ff; display:grid; place-items:center; font: bold 1.25rem monospace; animation: boot-fade .36s ease-in 2.26s both }
+      .winter #boot, .easter #boot, .halloween #boot { animation-delay:2.96s }
+      #boot svg { width:min(73vw,410px,115vh); height:auto }
+      @keyframes boot-fade { to { opacity:0; visibility:hidden } }
+      @media (prefers-reduced-motion:reduce) { #boot { display:none } }
+    </style>
   </head>
   <body>
     <div id="app"></div>
+    <noscript><style>#boot{display:none}</style><p style="color:white">Specialcode.de · Cedric Arnhold · Bitte aktiviere JavaScript oder schreibe an info@specialcode.de.</p></noscript>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

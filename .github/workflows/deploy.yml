@@ -6,7 +6,7 @@ on:
       - v2
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -20,7 +20,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 24
           cache: npm
           cache-dependency-path: ./httpdocs/frontend/package-lock.json
 
@@ -28,12 +28,9 @@ jobs:
         run: npm ci
         working-directory: ./httpdocs/frontend
 
-      - name: Build for GitHub Pages
-        run: npm run build -- --outDir dist-gh
+      - name: Verify seasonal dates and site links
+        run: node --test
         working-directory: ./httpdocs/frontend
-        env:
-          NODE_ENV: production
-          DEPLOY_TARGET: gh-pages
 
       - name: Build for FTP
         run: npm run build -- --outDir dist-ftp
@@ -41,13 +38,7 @@ jobs:
         env:
           NODE_ENV: production
           VITE_BACKEND_ACTIVE: 'true'
-          VITE_INQUIRY_API: '/api/submit/'
-
-      - name: Upload GH Pages artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: web-dist-gh
-          path: ./httpdocs/frontend/dist-gh
+          VITE_INQUIRY_API: '/api/submit.php'
 
       - name: Prepare FTP webroot (frontend + api + sanitized app)
         run: |
@@ -80,57 +71,11 @@ jobs:
             --exclude 'secure-config/*' \
             ./app/ ./webroot/app/
 
-          # Harden Apache/PHP behaviour inside httpdocs
-          cat <<'EOF' > ./webroot/.htaccess
-          Options -Indexes
-          ServerSignature Off
-
-          <IfModule mod_headers.c>
-            Header always set X-Content-Type-Options "nosniff"
-            Header always set X-Frame-Options "DENY"
-            Header always set Referrer-Policy "same-origin"
-            Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
-            Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
-          </IfModule>
-
-          <FilesMatch "(?i)\.(env|ini|log|sql|sqlite|yml|yaml|json|lock|md|sh|bat|ps1|phar|ven|venv)$">
-            Require all denied
-          </FilesMatch>
-
-          <IfModule mod_rewrite.c>
-            RewriteEngine On
-
-            # Block direct access to backend helper directories
-            RewriteRule ^(app|vendor)/ - [F,L]
-
-            # Let SPA routes fall back to index.html while leaving /api alone
-            RewriteCond %{REQUEST_URI} !^/api/ [NC]
-            RewriteCond %{REQUEST_FILENAME} !-f
-            RewriteCond %{REQUEST_FILENAME} !-d
-            RewriteRule ^ index.html [L]
-          </IfModule>
-          EOF
-
-          cat <<'EOF' > ./webroot/api/.htaccess
-          Options -Indexes
-          ServerSignature Off
-
-          <FilesMatch "(?i)\.(env|ini|log|sql|sqlite|yml|yaml|json|lock|md|phar|ven|venv)$">
-            Require all denied
-          </FilesMatch>
-
-          <LimitExcept GET POST OPTIONS>
-            Require all denied
-          </LimitExcept>
-
-          <IfModule mod_rewrite.c>
-            RewriteEngine On
-            RewriteBase /api/
-            RewriteCond %{REQUEST_FILENAME} !-f
-            RewriteCond %{REQUEST_FILENAME} !-d
-            RewriteRule ^([A-Za-z0-9_-]+)/?$ $1.php [L]
-          </IfModule>
-          EOF
+          test -s ./webroot/.htaccess
+          # Only ship required PHP runtime files and no development metadata.
+          find webroot/app -type f ! -name '*.php' ! -name 'LICENSE' ! -name 'VERSION' -delete
+          find webroot/app/vendor -name 'get_oauth_token.php' -delete
+          test -s ./webroot/api/.htaccess
 
           cat <<'EOF' > ./webroot/app/.htaccess
           # Protect backend helper directory from direct web access (PHP-only include area)
@@ -146,19 +91,31 @@ jobs:
         with:
           name: webroot-dist
           path: ./webroot
+          include-hidden-files: true
 
   deploy_pages:
-    needs: build
+    permissions:
+      contents: write
+    needs: ftp_specialcode
     runs-on: ubuntu-latest
     steps:
-      - name: Download build artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: web-dist-gh
-          path: ./dist
-
-      - name: Create 404.html for SPA routing on GH Pages
-        run: cp ./dist/index.html ./dist/404.html
+      - name: Redirect former GitHub Pages links to Specialcode.de
+        run: |
+          mkdir dist
+          cat > dist/index.html <<'EOF'
+          <!doctype html>
+          <html lang="de">
+          <meta charset="utf-8">
+          <meta name="robots" content="noindex">
+          <title>Specialcode.de</title>
+          <a href="https://specialcode.de/">Specialcode.de</a>
+          <script>
+            const path = location.pathname.replace(/^\/AboutMe(?=\/|$)/, '')
+            location.replace('https://specialcode.de' + path + location.search + location.hash)
+          </script>
+          </html>
+          EOF
+          cp dist/index.html dist/404.html
 
       - name: Create robots.txt (disallow all) for GH Pages
         run: |
@@ -174,16 +131,19 @@ jobs:
           publish_branch: gh-pagesv2
 
   ftp_spezialcode:
-    needs: build
+    needs: ftp_specialcode
     runs-on: ubuntu-latest
     steps:
-      - name: Download webroot artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: webroot-dist
-          path: ./webroot
+      - name: Prepare permanent redirects for the retiring domain
+        run: |
+          mkdir redirect
+          cat > redirect/.htaccess <<'EOF'
+          RewriteEngine On
+          RewriteCond %{HTTP_HOST} ^(www\.)?spezialcode\.de(?::[0-9]+)?$ [NC]
+          RewriteRule ^ https://specialcode.de%{REQUEST_URI} [R=301,L,NE]
+          EOF
 
-      - name: Deploy to spezialcode.de via FTP
+      - name: Upload redirects only to spezialcode.de
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: hosting226601.ae8b8.netcup.net
@@ -193,17 +153,9 @@ jobs:
           protocol: ftps
           timeout: 120000
           server-dir: /httpdocs/
-          local-dir: ./webroot/
-          exclude: |
-            **/.git*
-            **/.github/**
-            **/node_modules/**
-            **/.env
-            **/.env.*
-            **/*.env
-            **/*.env.*
-            **/logs/**
-            app/secure-config/**
+          local-dir: ./redirect/
+          # Keep the old site's deployment manifest separate during migration.
+          state-name: .redirect-deploy-sync-state.json
 
   ftp_specialcode:
     needs: build

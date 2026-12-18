@@ -1,54 +1,45 @@
 <template>
   <div class="CardGallery">
-    <div class="card" v-for="card in localizedCards" :key="card.caption">
-      <div class="card__image">
-        <img :src="card.image" :alt="card.caption" loading="lazy" decoding="async" class="lazy-img" @load="($event.target && $event.target.setAttribute('data-loaded','true'))" />
-      </div>
-      <div class="card__head">{{ card.caption }}</div>
+    <div v-for="(card, i) in photos" :key="card.name" class="card" :class="{ active: selected === i }">
+      <button class="card__image" :aria-pressed="selected === i" @click="selected = selected === i ? null : i">
+        <GalleryPhoto :name="card.name" :full="selected === i" />
+        <span class="card__head">{{ card.title }}</span>
+      </button>
+      <FullPhotoButton v-if="selected === i" :photos="photos" :index="i" />
     </div>
   </div>
 </template>
-<script>
-import alanya from '@/assets/Pictures/Gallery/Card/Alanya1.jpg'
-import berge from '@/assets/Pictures/Gallery/Card/Berge.jpg'
-import himmel from '@/assets/Pictures/Gallery/Card/Himmel.jpg'
-import himmel2 from '@/assets/Pictures/Gallery/Card/Himmel2.jpg'
-import wasserfall from '@/assets/Pictures/Gallery/Card/Wasserfall.jpg'
+<script setup>
+import { computed, ref } from 'vue'
+import GalleryPhoto from './parts/GalleryPhoto.vue'
+import FullPhotoButton from './parts/FullPhotoButton.vue'
+import { useGallery } from './parts/gallery'
 
-export default {
-  name: 'AccordionGallery',
-  data() {
-    return {
-      cards: [
-        { captionDE: 'Alanya', captionEN: 'Alanya', image: alanya },
-        { captionDE: 'Berge', captionEN: 'Mountains', image: berge },
-        { captionDE: 'Himmel', captionEN: 'Sky', image: himmel },
-        { captionDE: 'Wolken', captionEN: 'Cloudy Sky', image: himmel2 },
-        { captionDE: 'Wasserfall', captionEN: 'Waterfall', image: wasserfall }
-      ]
-    }
-  },
-  computed: {
-    language() {
-      return window.location.pathname.startsWith('/en') ? 'en' : 'de'
-    },
-    localizedCards() {
-      return this.cards.map(card => ({ ...card, caption: this.language === 'en' ? card.captionEN : card.captionDE }))
-    }
-  }
-}
+const { english } = useGallery()
+const selected = ref(null)
+const photos = computed(() => [
+  { name: 'Alanya1', title: 'Alanya' },
+  { name: 'Berge', title: english.value ? 'Mountains' : 'Berge' },
+  { name: 'Himmel', title: english.value ? 'Sky' : 'Himmel' },
+  { name: 'Himmel2', title: english.value ? 'Cloudy Sky' : 'Wolken' },
+  { name: 'Wasserfall', title: english.value ? 'Waterfall' : 'Wasserfall' }
+])
 </script>
-<style>
-.CardGallery { display:flex; justify-content:center; align-items:center; margin:10vmin; overflow:hidden; transform:skew(5deg); }
-.CardGallery .card { flex:1; transition:all 1s ease-in-out; height:75vmin; position:relative; }
-.CardGallery .card .card__head { color:black; background:rgba(255,30,173,0.75); padding:.5em; transform:rotate(-90deg); transform-origin:0% 0%; transition:all .5s; min-width:100%; text-align:center; position:absolute; bottom:0; left:0; font-size:1em; white-space:nowrap; }
-.CardGallery .card:hover { flex-grow:10; }
-.CardGallery .card:hover .card__image { filter:grayscale(0); }
-.CardGallery .card:hover .card__head { text-align:center; top:calc(100% - 2em); color:white; background:rgba(0,0,0,0.5); font-size:2em; transform:rotate(0deg) skew(-5deg); }
-.CardGallery .card .card__image { width:100%; height:100%; transition:all 1s; filter:grayscale(100%); display:flex; justify-content:center; align-items:center; background:#ccc; }
-.CardGallery .card:not(:nth-child(5)) { margin-right:1em; }
-.CardGallery .card .card__image img { width:100%; height:100%; object-fit:cover; }
-/* LQIP */
-.CardGallery .card .card__image img.lazy-img{ filter: blur(12px); transform: scale(1.02); background:#0b0b0b }
-.CardGallery .card .card__image img.lazy-img[data-loaded="true"]{ filter:none; transform:none; transition: filter .3s ease, transform .3s ease }
+<style scoped>
+.CardGallery { display:flex; gap:.45rem; height:min(72dvh,800px); overflow:hidden; border-radius:14px }
+.card { flex:1; min-width:0; min-height:0; position:relative; transition:flex-grow .28s; overflow:hidden }
+.card__image { display:block; width:100%; height:100% }
+.card__image:focus-visible { outline-offset:-3px }
+.card__head { position:absolute; bottom:0; left:0; padding:.65rem; background:#05111abd; writing-mode:vertical-rl; color:white }
+.card.active, .card:focus-within { flex-grow:6 }
+.card.active .card__head, .card:focus-within .card__head { writing-mode:horizontal-tb }
+@media (hover:hover) {
+  .CardGallery:not(:has(.active)) .card:hover { flex-grow:6 }
+  .card:hover .card__head { writing-mode:horizontal-tb }
+}
+@media (min-width:800px) { .CardGallery { max-width:90%; transform:skew(3deg) } }
+@media (max-width:600px) and (orientation:portrait) {
+  .CardGallery { flex-direction:column; height:min(80dvh,720px) }
+  .card__head { writing-mode:horizontal-tb; padding:.4rem }
+}
 </style>

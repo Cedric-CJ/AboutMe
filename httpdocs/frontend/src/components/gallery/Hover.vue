@@ -1,43 +1,40 @@
 <template>
   <div class="modern-gallery-1">
     <div class="gallery-grid">
-      <div v-for="(image, i) in slides" :key="i" class="img-box" @click="selectImage(i)">
-        <img :src="image.url" :alt="image.title" loading="lazy" decoding="async" class="lazy-img" @load="($event.target && $event.target.setAttribute('data-loaded','true'))" />
-        <div class="overlay">
-          <div class="caption">
-            <p class="title">{{ image.title }}</p>
-            <p class="category">{{ image.category }}</p>
-          </div>
-        </div>
-      </div>
+      <button type="button" v-for="(image, i) in slides" :key="image.name" class="img-box"
+        aria-haspopup="dialog" @click="showPhoto(slides, i)">
+        <GalleryPhoto :name="image.name" />
+        <span class="overlay">
+          <span class="caption">
+            <span class="title">{{ image.title }}</span>
+            <span class="category">{{ image.category }}</span>
+          </span>
+        </span>
+      </button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed } from 'vue'
+import GalleryPhoto from './parts/GalleryPhoto.vue'
+import { useGallery } from './parts/gallery'
 
-const route = useRoute()
-const isEn = computed(() => String(route.name || '').startsWith('en-'))
+const { english: isEn, showPhoto } = useGallery()
+const images = [
+  { name: 'BerlinerBär', titleDe: 'Berliner Bär', catDe: 'Stadt', titleEn: 'Berlin Bear', catEn: 'City' },
+  { name: 'Steg', titleDe: 'Steg', catDe: 'Landschaften', titleEn: 'Pier', catEn: 'Landscape' },
+  { name: 'Ribe', titleDe: 'Ribe', catDe: 'Orte', titleEn: 'Ribe', catEn: 'Places' },
+  { name: 'Storch', titleDe: 'Storch', catDe: 'Natur', titleEn: 'Stork', catEn: 'Nature' },
+  { name: 'Esel', titleDe: 'Esel', catDe: 'Tiere', titleEn: 'Donkey', catEn: 'Animals' }
+]
 
-const images = ref([
-  { url: new URL('@/assets/Pictures/Gallery/Box/BerlinerBär.jpg', import.meta.url).href, titleDe: 'Berliner Bär', catDe: 'Stadt', titleEn: 'Berlin Bear', catEn: 'City' },
-  { url: new URL('@/assets/Pictures/Gallery/Box/Steg.jpg', import.meta.url).href, titleDe: 'Steg', catDe: 'Landschaften', titleEn: 'Pier', catEn: 'Landscape' },
-  { url: new URL('@/assets/Pictures/Gallery/Box/Ribe.jpg', import.meta.url).href, titleDe: 'Ribe', catDe: 'Orte', titleEn: 'Ribe', catEn: 'Places' },
-  { url: new URL('@/assets/Pictures/Gallery/Grid/Storch.jpg', import.meta.url).href, titleDe: 'Storch', catDe: 'Natur', titleEn: 'Stork', catEn: 'Nature' },
-  { url: new URL('@/assets/Pictures/Gallery/Grid/Esel.jpg', import.meta.url).href, titleDe: 'Esel', catDe: 'Tiere', titleEn: 'Donkey', catEn: 'Animals' }
-])
-
-const slides = computed(() => images.value.map(i => ({
-  url: i.url,
+const slides = computed(() => images.map(i => ({
+  name: i.name,
   title: isEn.value ? i.titleEn : i.titleDe,
   category: isEn.value ? i.catEn : i.catDe
 })))
 
-function selectImage(index) {
-  console.log('Selected image:', slides.value[index])
-}
 </script>
 
 <style scoped>
@@ -48,17 +45,13 @@ function selectImage(index) {
 }
 
 .gallery-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display:grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr));
   gap: 10px;
 }
 
 .img-box {
   position: relative;
-  width: 350px;
-  height: 250px;
-  margin: 10px;
+  width: 100%; height: clamp(150px,28vh,260px); text-align:left;
   overflow: hidden;
   cursor: pointer;
   border-radius: 8px;
@@ -67,15 +60,12 @@ function selectImage(index) {
   contain-intrinsic-size: 250px 350px;
 }
 
-.img-box img {
+.img-box picture {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.4s ease;
 }
-/* LQIP */
-.img-box img.lazy-img{ filter: blur(12px); transform: scale(1.02); background:#0b0b0b }
-.img-box img.lazy-img[data-loaded="true"]{ filter:none; transform:none; transition: filter .3s ease, transform .3s ease }
 
 .overlay {
   position: absolute;
@@ -104,12 +94,13 @@ function selectImage(index) {
 }
 
 .caption .category {
+  display:block;
   font-size: 0.9em;
   opacity: 0.7;
   margin: 5px 0 0 0;
 }
 
-.img-box:hover img {
+.img-box:hover picture {
   transform: scale(1.1);
 }
 
@@ -122,36 +113,16 @@ function selectImage(index) {
   transform: translateY(0);
 }
 
-@media (max-width: 768px) {
-  .gallery-grid { gap: 8px; }
-  .img-box {
-    width: 48%;
-    height: 160px; /* default phone: 2 across */
-    margin: 1%;
-    aspect-ratio: unset;
-  }
-  .img-box img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover; /* consistent look in fixed-height tiles */
-  }
-  .overlay { align-items: flex-end; padding: 12px; }
-  .caption .title { font-size: 1.05em; }
-  .caption .category { font-size: 0.8em; }
+.img-box:focus .caption { opacity:1; transform:none }
+.img-box:focus .overlay { background:#0006 }
+@media (hover:none) {
+  .caption { opacity:1; transform:none }
+  .overlay { background:linear-gradient(transparent,#000b) }
 }
-/* 3 across on mid phones */
-@media (min-width: 360px) and (max-width: 768px) {
-  .img-box { width: 32%; height: 130px; margin: 0.66%; }
-}
-/* 4 across on wide phones */
-@media (min-width: 480px) and (max-width: 768px) {
-  .img-box { width: 24%; height: 120px; margin: 0.5%; }
-}
-
-@media (max-width: 350px) {
-  .img-box {
-    width: 98%;
-    height: auto;
-  }
+@media (max-width:600px) {
+  .modern-gallery-1 { padding:0 }
+  .gallery-grid { grid-template-columns: repeat(2,1fr) }
+  .overlay { padding:10px }
+  .caption .title { font-size:1rem }
 }
 </style>

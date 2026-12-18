@@ -2,98 +2,91 @@
   <section class="home-page page-bottom-gap">
     <div class="hero-banner">
       <div class="hero-top">
-        <button class="pill-badge cli-chip">
-          <span class="cli-symbol transition-opacity">&gt;_</span>
-          <span class="brand-label">{{ brandLabel }}</span>
-        </button>
+        <BrandLogo class="brand-logo" />
       </div>
 
       <div class="hero-copy text-center">
         <h1 class="headline">
           <span>{{ heroLines[0] }}</span>
-          <span class="accent">{{ heroLines[1] }}</span>
-          <span>{{ heroLines[2] }}</span>
+          <span>{{ heroLines[1] }}</span>
+          <span class="accent">{{ heroLines[2] }}</span>
         </h1>
         <p class="subtitle">
           {{ heroSub }}
         </p>
         <div class="hero-actions">
-          <button class="cta ghost" type="button" @click="goToServices">{{ ctaPrimary }}</button>
-          <button class="cta ghost" type="button" @click="goToProjects">{{ ctaSecondary }}</button>
-          <RouterLink to="/contact" class="cta primary">{{ lang==='en' ? 'Contact' : 'Kontakt aufnehmen' }}</RouterLink>
+          <button class="cta ghost" type="button" @click="goToProjects">{{ ctaSecondary }}<SeasonMark /></button>
+          <RouterLink :to="lang === 'de' ? '/kontakt' : '/contact'" class="cta primary">{{ lang==='en' ? 'Discuss a process' : 'Ablauf besprechen' }}</RouterLink>
           <button class="cta ghost" @click="openPrivacy">
-            {{ lang==='en' ? 'Privacy-Leitfaden' : 'Privacy-Leitfaden' }}
+            {{ lang==='en' ? 'Privacy guide' : 'Datenschutzleitfaden' }}
           </button>
         </div>
       </div>
 
-      <div class="trust-cards" ref="trustContainer" :class="{ 'mobile-reveal': showServices }">
-        <div
-          v-for="badge in trustBadges"
-          :key="badge.title"
-          :class="['hero-card', 'trust-card', { active: activeTrust === badge.title }]"
-          role="button"
-          tabindex="0"
-          @click="toggleTrust(badge.title)"
-          @keyup.enter.prevent="toggleTrust(badge.title)"
-          @keyup.space.prevent="toggleTrust(badge.title)"
-        >
-          <div class="card-top raise">
-            <div class="icon-badge">
-              <span v-if="badge.iconSvg" class="icon-emoji" v-html="badge.iconSvg"></span>
-            </div>
-            <div class="card-text">
-              <p class="text-white font-semibold">{{ badge.title }}</p>
-              <p class="text-sm text-zinc-300">{{ badge.desc }}</p>
-            </div>
-            <p class="trust-hint">{{ lang==='en' ? 'Tap card for details' : 'Tippe auf die Karte für Details' }}</p>
-          </div>
-          <div class="card-bottom">
-            <p class="text-sm text-slate-100">{{ badge.detail }}</p>
-          </div>
+      <div ref="trustContainer" class="trust-group">
+        <div class="trust-cards">
+          <button v-for="badge in trustBadges" :key="badge.title" class="trust-card" type="button"
+            :aria-expanded="activeTrust === badge.title" aria-controls="trust-detail" @click="toggleTrust(badge.title)">
+            <span class="icon-badge" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <g v-if="badge.icon === 'cookie'"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"></path><path d="M8.5 8.5v.01"></path><path d="M16 15.5v.01"></path><path d="M12 12v.01"></path><path d="M11 17v.01"></path><path d="M7 14v.01"></path></g>
+                <g v-else-if="badge.icon === 'shield'"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></g>
+                <g v-else-if="badge.icon === 'github'"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></g>
+              </svg>
+            </span>
+            <span class="card-text">
+              <strong>{{ badge.title }}</strong>
+              <span>{{ badge.desc }}</span>
+            </span>
+            <svg class="disclosure" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </button>
         </div>
+        <p v-show="trustDetail" id="trust-detail" aria-live="polite">{{ trustDetail }}</p>
       </div>
 
-    <div class="scroll-indicator" v-if="showMouse" @click="scrollToSection">
-      <div class="mouse"><div class="wheel"></div></div>
-      <span class="swipe-dot"></span>
+      <button class="scroll-indicator" :aria-label="lang === 'de' ? 'Zu Aktuelles' : 'Go to updates'" @click="goToUpdates">
+        <div class="mouse"><div class="wheel"></div></div>
+        <span class="swipe-dot"></span>
+      </button>
     </div>
-  </div>
 
-    <transition name="section-fade" appear>
-      <div v-if="showServices" ref="secondSection" class="services-section">
-        <div class="services-header">
-          <h2>Services</h2>
-          <p>{{ lang==='en'
-            ? 'Solo packages for advisory, frontends and backends with privacy at the core.'
-            : 'Solo-Pakete für Beratung, Frontends und Backends – Privacy first.' }}</p>
-        </div>
-        <div class="services-grid">
-          <div v-for="item in heroHighlights" :key="item.title" class="service-card">
-            <div class="icon-dot"></div>
-            <p class="service-title">{{ item.title }}</p>
-            <p class="service-desc">{{ item.desc }}</p>
-          </div>
-        </div>
-        <RouterLink :to="links.services" class="cta ghost center-cta">
-          {{ lang==='en' ? 'Alle Services ansehen' : 'Alle Services ansehen' }}
+    <section ref="updatesSection" id="aktuelles" class="updates">
+      <div class="projects-header">
+        <h2>{{ lang === 'de' ? 'Aktuelles' : 'Updates' }}</h2>
+        <RouterLink :to="blogPath">{{ lang === 'de' ? 'Alle Beiträge' : 'All posts' }} →</RouterLink>
+      </div>
+      <blockquote class="thesis-quote" v-if="lang === 'de'">
+        „Wirtschaftlich wirksame Entscheidungen bleiben an menschliche Freigaben gebunden.“
+        <cite><a :href="thesis" target="_blank" rel="noopener noreferrer">Aus meiner Bachelorarbeit, Kapitel 8.1, Seite 54 ↗</a></cite>
+      </blockquote>
+      <RouterLink class="cta ghost small mb-4" :to="lang === 'de' ? '/bestellpruefung' : '/order-check'">
+        {{ lang === 'de' ? 'Bestellprüfung selbst ausprobieren' : 'Try the order check' }} →
+      </RouterLink>
+      <div class="grid md:grid-cols-2 gap-4">
+        <RouterLink v-for="post in updates[lang]" :key="post.id" class="update-card spotlight-card"
+          :to="{ path: blogPath, hash: '#' + post.id }">
+          <span>{{ post.topic }}</span>
+          <h3>{{ post.title }}</h3>
+          <p>{{ post.summary }}</p>
+          <strong>{{ lang === 'de' ? 'Weiterlesen' : 'Read more' }} →</strong>
         </RouterLink>
       </div>
-    </transition>
+    </section>
 
-    <transition name="section-fade" appear>
-      <section v-if="showServices" class="projects-section" ref="projectsSection">
+      <section class="projects-section" ref="projectsSection">
         <div class="projects-header">
           <div>
             <h2>{{ lang==='en' ? 'Example projects' : 'Beispielprojekte' }}</h2>
           </div>
-          <RouterLink :to="links.projects" class="cta ghost small">
+          <RouterLink :to="lang === 'en' ? '/projects' : '/projekte'" class="cta ghost small">
             {{ lang==='en' ? 'Show all projects' : 'Alle Projekte' }}
           </RouterLink>
         </div>
         <div class="projects-grid">
           <article v-for="project in projectsPreview" :key="project.title" class="project-card spotlight-card">
-            <div class="project-image" :style="{ backgroundImage: `url(${project.image})` }"></div>
+            <img class="project-image" :src="project.image" alt="" loading="lazy" decoding="async">
             <div class="project-content">
               <p class="project-kicker">{{ project.subtitle }}</p>
               <h3>{{ project.title }}</h3>
@@ -113,21 +106,21 @@
           </article>
         </div>
       </section>
-    </transition>
 
-    <transition name="section-fade" appear>
-      <div v-if="showServices" class="contact-cta">
+
+
+      <div class="contact-cta">
         <div class="contact-card">
-          <h3>{{ lang==='en' ? 'Ready for your next project?' : 'Bereit für dein nächstes Projekt?' }}</h3>
+          <h3>{{ lang==='en' ? 'Where do you enter the same information twice?' : 'Welche Angaben tippt ihr zweimal ein?' }}</h3>
           <p>{{ lang==='en'
-            ? "Let's talk about your requirements and build a privacy-first solution."
-            : 'Lass uns über deine Anforderungen sprechen und eine datenschutzkonforme Lösung entwickeln.' }}</p>
-          <RouterLink to="/contact" class="cta primary">
-            {{ lang==='en' ? 'Get in touch now' : 'Jetzt Kontakt aufnehmen' }}
+            ? "Describe a typical order without including any customer data. I can help you identify the first step worth testing. Implementation and day-to-day operations stay with your team or IT provider."
+            : 'Beschreib mir einen typischen Auftrag, gern ohne Kundendaten. Wir schauen uns an, welche Schritte sich für einen ersten Test eignen. Die Umsetzung und den Betrieb übernehmt ihr mit eurer IT oder einem Dienstleister.' }}</p>
+          <RouterLink :to="lang === 'de' ? '/kontakt' : '/contact'" class="cta primary">
+            {{ lang==='en' ? 'Get in touch now' : 'Jetzt Kontakt aufnehmen' }}<SeasonMark />
           </RouterLink>
         </div>
       </div>
-    </transition>
+
 
     <transition name="fade">
       <div
@@ -135,7 +128,7 @@
         class="privacy-overlay"
         role="dialog"
         aria-modal="true"
-        aria-label="Privacy guide"
+        :aria-label="privacyIntro.kicker"
       >
         <div class="privacy-backdrop" @click="closePrivacy"></div>
         <div class="privacy-modal glass-card" @click.stop ref="privacyModalRef">
@@ -211,6 +204,7 @@
                     <div class="accordion-copy">
                       <p class="row-term">{{ item.term }}</p>
                       <p class="row-desc">{{ item.desc }}</p>
+                      <a v-if="item.url" :href="item.url" target="_blank" rel="noopener noreferrer" class="text-cyan-200 text-sm underline">{{ item.label }} ↗</a>
                     </div>
                   </div>
                 </div>
@@ -231,26 +225,18 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
-const route = useRoute()
-const __langTick = ref(0)
-const lang = computed(() => {
-  void __langTick.value
-  const n = String(route.name || '')
-  if (n.startsWith('de-')) return 'de'
-  if (n.startsWith('en-')) return 'en'
-  try {
-    const pref = localStorage.getItem('preferred_lang')
-    if (pref === 'de' || pref === 'en') return pref
-  } catch (e) {}
-  return 'de'
-})
+import BrandLogo from '../components/BrandLogo.vue'
+import SeasonMark from '../components/SeasonMark.vue'
+import { updates, thesis } from '../data/updates'
 
-function onLangChanged(){ __langTick.value++ }
+const route = useRoute()
+const lang = computed(() => route.name === 'en-home' ? 'en' : 'de')
+const blogPath = computed(() => lang.value === 'de' ? '/blog' : '/blog/eng')
+
 onMounted(() => {
-  try { window.addEventListener('preferred_lang_changed', onLangChanged) } catch (e) {}
   trustOutsideHandler = (e) => {
     const container = trustContainer.value
     if (container && !container.contains(e.target)) {
@@ -258,31 +244,12 @@ onMounted(() => {
     }
   }
   document.addEventListener('click', trustOutsideHandler)
-  const onScrollOnce = () => {
-    showMouse.value = false
-    window.removeEventListener('scroll', onScrollOnce)
-  }
-  window.addEventListener('scroll', onScrollOnce, { passive: true })
-  servicesScrollHandler = () => revealServicesOnScroll()
-  window.addEventListener('scroll', servicesScrollHandler, { passive: true })
-  revealServicesOnScroll()
-  window.addEventListener('wheel', handleHeroWheel, { passive: false })
-  window.addEventListener('touchstart', handleTouchStart, { passive: true })
-  window.addEventListener('touchmove', handleTouchMove, { passive: false })
 })
 onBeforeUnmount(() => {
-  try { window.removeEventListener('preferred_lang_changed', onLangChanged) } catch (e) {}
   if (trustOutsideHandler) {
     document.removeEventListener('click', trustOutsideHandler)
     trustOutsideHandler = null
   }
-  if (servicesScrollHandler) {
-    window.removeEventListener('scroll', servicesScrollHandler)
-    servicesScrollHandler = null
-  }
-  window.removeEventListener('wheel', handleHeroWheel)
-  window.removeEventListener('touchstart', handleTouchStart)
-  window.removeEventListener('touchmove', handleTouchMove)
   if (privacyKeyHandler) {
     window.removeEventListener('keydown', privacyKeyHandler)
     privacyKeyHandler = null
@@ -294,217 +261,69 @@ onBeforeUnmount(() => {
   unlockBodyScroll()
 })
 
-const heroTitle = computed(() => lang.value === 'en'
-  ? 'Privacy-first frontends & clear product guidance.'
-  : 'Privacy-first Frontends und klare Produktberatung.'
-)
-const brandLabel = computed(() => {
-  const host = (typeof window !== 'undefined' ? window.location.hostname : '').toLowerCase()
-  if (host.includes('specialcode')) return '{SPECIALCODE}'
-  if (host.includes('spezialcode')) return '{SPEZIALCODE}'
-  // fallback: derive from current path (english routes contain '/aboutme' etc.)
-  if (route.path.startsWith('/about') || route.path.startsWith('/projects') || route.path.startsWith('/privacy')) {
-    return '{SPECIALCODE}'
-  }
-  return '{SPEZIALCODE}'
-})
 const heroLines = computed(() => lang.value === 'en'
-  ? ['Custom code.', 'Zero trackers.', 'Maximum impact.']
-  : ['Individueller Code.', 'Null Tracker.', 'Maximale Wirkung.']
+  ? ['What could you', 'automate in', 'your business?']
+  : ['Was lässt sich', 'in deinem Betrieb', 'automatisieren?']
 )
 const heroSub = computed(() => lang.value === 'en'
-  ? 'Frontends and clean backends from one person – privacy first.'
-  : 'Frontends und schlanke Backends aus einer Hand – privacy first.'
+  ? 'I’m Cedric Arnhold. I help small businesses work out which parts of a process they could automate. I’m also a first point of contact for questions about IT, security, privacy and your website.'
+  : 'Ich bin Cedric Arnhold. Ich helfe kleinen Betrieben, Abläufe zu analysieren und Möglichkeiten zur Prozessautomatisierung zu erkennen. Auch bei Fragen zu IT, Sicherheit, Datenschutz und deiner Website bin ich eine erste Anlaufstelle.'
 )
-const ctaPrimary = computed(() => 'Services')
 const ctaSecondary = computed(() => lang.value === 'en' ? 'Projects' : 'Projekte')
 
-const heroHighlights = computed(() => lang.value === 'en'
-  ? [
-      { title: 'Custom code',         desc: 'Templates fall short? I craft exactly what your project needs, from scope to launch.' },
-      { title: 'Advisory',            desc: 'Bring the chaos. Walk away with a clear plan and next steps.' },
-      { title: 'Frontend + backend',  desc: 'Launch-ready site with data/API, built to perform, not just look good.' },
-    ]
-  : [
-      { title: 'Individueller Code',  desc: 'Wenn Standard nicht reicht: Ich baue genau das, was dein Projekt braucht, vom Scope bis zum Launch.' },
-      { title: 'Beratung',            desc: 'Bring dein Chaos mit. Geh mit Plan und klaren Schritten.' },
-      { title: 'Frontend + Backend',  desc: 'Launch-fertige Seite plus Daten-/API-Schicht, gemacht für Wirkung, nicht nur Optik.' },
-    ]
-)
-
-const trustBadgesBase = computed(() => lang.value === 'en'
+const trustBadges = computed(() => lang.value === 'en'
   ? [
       {
         title: 'Cookie-free',
-        desc: 'I don´t use any trackers or marketing cookies.',
+        desc: 'No trackers or marketing cookies.',
         icon: 'cookie',
-        detail: 'Marketing cookies, sales trackers and third-party pixels stay out. Everything loads from system/EU-hosted fonts and scripts, and Altcha replaces reCAPTCHA to keep your user flows smooth.'
+        detail: 'I use local fonts and scripts. ALTCHA protects the contact form against spam. You can clear your preferences via the cookie icon.'
       },
       {
         title: 'EU hosting',
-        desc: 'German data centres, GDPR defaults & clear DPAs.',
+        desc: 'Hosted in German data centres.',
         icon: 'shield',
-        detail: 'Servers sit in Germany with tuned DACH latency, documented DPAs and no transfers outside the EU unless there is a legal basis plus safeguards I can show you.'
+        detail: 'The site runs on servers in Germany. External city data loads only when you request it.'
       },
       {
         title: 'Open source',
-        desc: 'You can inspect and evolve the Code.',
+        desc: 'Code you can inspect and evolve.',
         icon: 'github',
-        detail: 'Key building blocks stay open source so you can audit, extend or fork them. Every dependency is visible, which keeps security reviews honest.'
+        detail: 'This site uses Vue, Vite and ALTCHA. The project cards link to the source code on GitHub.'
       },
     ]
   : [
       {
-        title: 'Cookie-frei',
-        desc: 'Ich setze auf keine Tracker oder Marketing-Cookies.',
-        detail: 'Marketing-Cookies, Tracker und Werbe-Pixel lasse ich weg. Alles kommt über System-/EU-gehostete Fonts und Skripte, und Altcha ersetzt reCAPTCHA für smoothe Abläufe.'
+        title: 'Cookie-frei', icon: 'cookie',
+        desc: 'Keine Tracker oder Marketing-Cookies.',
+        detail: 'Schriften und Skripte lade ich lokal. ALTCHA schützt das Kontaktformular vor Spam. Über das Cookie-Symbol kannst du deine Einstellungen löschen.'
       },
       {
-        title: 'EU-Hosting',
-        desc: 'Server in Deutschland mit DSGVO-Vorgaben.',
-        detail: 'Meine Server stehen in deutschen Rechenzentren mit optimierter DACH-Latenz, dokumentierten AV-Verträgen und keinerlei Drittland-Übermittlung ohne Rechtsgrundlage.'
+        title: 'EU-Hosting', icon: 'shield',
+        desc: 'Gehostet in deutschen Rechenzentren.',
+        detail: 'Die Website läuft auf Servern in Deutschland. Externe Ortsdaten lädt die Galerie erst auf deinen Wunsch.'
       },
       {
-        title: 'Open Source',
+        title: 'Open Source', icon: 'github',
         desc: 'Code, den du nachvollziehen kannst.',
-        detail: 'Wesentliche Bausteine bleiben Open Source, damit du auditieren, erweitern oder weiterreichen kannst. Offen sichtbare Abhängigkeiten beschleunigen Security-Reviews und Reparaturen.'
+        detail: 'Für diese Seite verwende ich Vue, Vite und ALTCHA. Bei meinen Beispielprojekten findest du den jeweiligen Quellcode auf GitHub.'
       },
     ]
 )
-const trustIconMap = {
-  'cookie': `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-inline text-primary"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"></path><path d="M8.5 8.5v.01"></path><path d="M16 15.5v.01"></path><path d="M12 12v.01"></path><path d="M11 17v.01"></path><path d="M7 14v.01"></path></svg>`,
-  'shield': `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-inline text-primary"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>`,
-  'github': `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-inline text-primary"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>`
-}
-const trustIconFallback = {
-  'cookie-free': 'cookie',
-  'cookie-frei': 'cookie',
-  'eu hosting': 'shield',
-  'eu-hosting': 'shield',
-  'open source': 'github'
-}
-const trustBadges = computed(() => trustBadgesBase.value.map(b => {
-  const key = String(b.title || '').toLowerCase()
-  const iconKey = b.icon || trustIconFallback[b.title] || trustIconFallback[key] || ''
-  return {
-    ...b,
-    iconSvg: trustIconMap[iconKey] || ''
-  }
-}))
 
-
-const capabilityCards = computed(() => lang.value === 'en' 
-  ? [
-      { kicker: 'Frontend', title: 'AI-ready UI & micro frontends', desc: 'Interfaces designed for AI widgets and data-heavy states without compromising UX.', pills: ['Vue', 'React', 'TypeScript'] },
-      { kicker: 'Advisory', title: 'Scoping & roadmaps', desc: 'From requirements to deliverables with realistic timelines and privacy-first defaults.', pills: ['Workshops', 'Estimates', 'Security by design'] },
-      { kicker: 'Performance', title: 'Core Web Vitals experts', desc: 'Audit, optimise and validate render paths, bundle sizes and perceived speed.', pills: ['<100ms TTFB', 'A11y', 'Testing'] },
-      { kicker: 'Integration', title: 'API & automation', desc: 'REST/GraphQL integration, state machines and automations that remove manual steps.', pills: ['API design', 'Caching', 'DX'] },
-      { kicker: 'Design ops', title: 'Design systems & UI kits', desc: 'Documented components, tokens and behaviours to keep teams consistent.', pills: ['Accessible', 'Reusable', 'Documented'] },
-      { kicker: 'Coaching', title: 'Reviews & pairing', desc: 'Pragmatic feedback for teams that want to level up their frontend practice.', pills: ['Reviews', 'Pairing', 'Playbooks'] },
-    ]
-  : [
-      { kicker: 'Frontend', title: 'AI-ready UI & Micro-Frontends', desc: 'Interfaces mit Raum für AI-Widgets und datenintensive States – ohne Einbußen in der UX.', pills: ['Vue', 'React', 'TypeScript'] },
-      { kicker: 'Beratung', title: 'Scoping & Roadmaps', desc: 'Von Anforderungen zu belastbaren Roadmaps mit Privacy-by-Design-Ansatz.', pills: ['Workshops', 'Schätzungen', 'Security by design'] },
-      { kicker: 'Performance', title: 'Core Web Vitals im Fokus', desc: 'Audit, Optimierung und Validierung von Renderpfaden, Bundlegrößen und wahrgenommener Geschwindigkeit.', pills: ['<100ms TTFB', 'A11y', 'Testing'] },
-      { kicker: 'Integration', title: 'API & Automation', desc: 'REST/GraphQL-Anbindung, State Machines und Automationen, die manuelle Schritte reduzieren.', pills: ['API-Design', 'Caching', 'DX'] },
-      { kicker: 'Design Ops', title: 'Design-Systeme & UI-Kits', desc: 'Dokumentierte Komponenten, Tokens und Regeln für konsistente Teams.', pills: ['Accessible', 'Wiederverwendbar', 'Dokumentiert'] },
-      { kicker: 'Coaching', title: 'Reviews & Pairing', desc: 'Praxisnahes Feedback für Teams, die ihr Frontend nachhaltig weiterentwickeln wollen.', pills: ['Reviews', 'Pairing', 'Playbooks'] },
-    ]
-)
-
-const capabilitiesLead = computed(() => lang.value === 'en'
-  ? 'Hover over any card to highlight the focus – the same micro-interactions your users should enjoy.'
-  : 'Hover-Highlights wie in den Next-Gen-Templates – genauso sollen sich spätere Interfaces anfühlen.'
-)
-
-const links = computed(() => lang.value === 'en'
-  ? { services: '/service', projects: '/projects' }
-  : { services: '/leistungen', projects: '/projekte' }
-)
-const serviceCards = computed(() => heroHighlights.value)
-
-const coverPet = new URL('../assets/Pictures/Virtuelles Haustier.png', import.meta.url).href
+const coverPet = new URL('../assets/Pictures/web/virtual-pet.webp', import.meta.url).href
 const coverMetal = new URL('../assets/Pictures/mz24.png', import.meta.url).href
 const trustContainer = ref(null)
 const activeTrust = ref('')
 let trustOutsideHandler = null
-const showMouse = ref(true)
-const showServices = ref(false)
-const secondSection = ref(null)
+const updatesSection = ref(null)
+const trustDetail = computed(() => trustBadges.value.find(b => b.title === activeTrust.value)?.detail)
 const projectsSection = ref(null)
-let servicesScrollHandler = null
-let heroScrollLocked = false
-let heroTouchStart = 0
-function revealServicesOnScroll(){
-  if (showServices.value) return
-  if (typeof window === 'undefined') return
-  if (window.scrollY > 40) {
-    showServices.value = true
-    if (servicesScrollHandler) {
-      window.removeEventListener('scroll', servicesScrollHandler)
-      servicesScrollHandler = null
-    }
-  }
+function scrollToSection(target) {
+  target.value?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
 }
-function scrollToSection(targetEl = secondSection){
-  showServices.value = true
-  nextTick(() => {
-    const target = targetEl?.value || targetEl
-    if (!target) return
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  })
-  revealServicesOnScroll()
-}
-function goToServices(){
-  scrollToSection(secondSection)
-}
-function goToProjects(){
-  scrollToSection(projectsSection)
-}
-function handleHeroWheel(event){
-  if (showPrivacy.value) return
-  const isMobile = typeof window !== 'undefined' ? window.matchMedia('(max-width: 768px)').matches : false
-  if (isMobile) return
-  if (heroScrollLocked || showServices.value) return
-  if (window.scrollY > 20) return
-  if (event.deltaY > 10) {
-    event.preventDefault()
-    heroScrollLocked = true
-    scrollToSection()
-    setTimeout(() => { heroScrollLocked = false }, 1200)
-  }
-}
-function handleTouchStart(event){
-  if (showPrivacy.value) {
-    heroTouchStart = 0
-    return
-  }
-  heroTouchStart = event.touches?.[0]?.clientY || 0
-}
-function handleTouchMove(event){
-  if (showPrivacy.value) return
-  const isMobile = typeof window !== 'undefined' ? window.matchMedia('(max-width: 768px)').matches : false
-  if (isMobile) {
-    if (!showServices.value && heroTouchStart !== 0) {
-      const currentY = event.touches?.[0]?.clientY || 0
-      if (heroTouchStart - currentY > 12) {
-        showServices.value = true
-        revealServicesOnScroll()
-        heroTouchStart = 0
-      }
-    }
-    return
-  }
-  if (heroScrollLocked || showServices.value) return
-  if (heroTouchStart === 0) return
-  const currentY = event.touches?.[0]?.clientY || 0
-  if (heroTouchStart - currentY > 20 && window.scrollY < 20) {
-    heroScrollLocked = true
-    scrollToSection()
-    heroTouchStart = 0
-    setTimeout(() => { heroScrollLocked = false }, 1200)
-  }
-}
+function goToUpdates(){ scrollToSection(updatesSection) }
+function goToProjects(){ scrollToSection(projectsSection) }
 function toggleTrust(id){ activeTrust.value = activeTrust.value === id ? '' : id }
 
 const projectsPreview = computed(() => lang.value === 'en'
@@ -569,130 +388,48 @@ let bodyLocked = false
 let lockedScrollY = 0
 
 const privacyIntro = computed(() => lang.value === 'en'
-  ? {
-      kicker: 'Privacy & Security',
-      title: 'Privacy & security – my standards',
-      lead: 'Here is a plain-language overview of how I handle data protection and security in projects.',
-      note: 'Note: This is not legal advice, but a transparent view of how I build privacy-friendly solutions.',
-      close: 'Close'
-    }
-  : {
-      kicker: 'Privacy & Security',
-      title: 'Datenschutz & Sicherheit – meine Standards',
-      lead: 'Hier findest du in einfacher Sprache, wie ich Datenschutz und Sicherheit in meinen Projekten umsetze.',
-      note: 'Hinweis: Das ersetzt keine Rechtsberatung, zeigt aber, wie ich Projekte datenschutzfreundlich gestalte.',
-      close: 'Schließen'
-    }
+  ? { kicker: 'Privacy & security', title: 'Start with a typical order',
+      lead: 'Follow one enquiry from your website to the final invoice.',
+      note: 'I can help you map the process. Legal advice, certification and implementation are outside this first discussion.', close: 'Close' }
+  : { kicker: 'Datenschutz und Sicherheit', title: 'Ein Auftrag aus deinem Betrieb',
+      lead: 'Geh eine Anfrage vom Formular auf deiner Website bis zur Rechnung durch.',
+      note: 'Ich helfe dir, offene Fragen zu sammeln. Ich übernehme keine Rechtsberatung, Zertifizierung oder technische Umsetzung.', close: 'Schließen' }
 )
 
-const privacySections = computed(() => lang.value === 'en'
-  ? [
-      {
-        id: 'principles',
-        kicker: 'Basics',
-        title: 'Privacy principles',
-        items: [
-          { term: 'Privacy by Design', desc: 'Privacy is planned from the start. I reduce data use and secure it early.' },
-          { term: 'Data minimisation', desc: 'Only the data that is truly needed is collected — no extra fields.' },
-          { term: 'EU hosting', desc: 'Sites and data stay on EU/German servers, so EU privacy rules apply.' },
-          { term: 'Transparency', desc: 'Clear what data is processed and which services run, ideally open source.' },
-        ]
-      },
-      {
-        id: 'gdpr',
-        kicker: 'GDPR',
-        title: 'GDPR essentials',
-        items: [
-          { term: 'Lawfulness (Art. 6 GDPR)', desc: 'Processing only with a valid legal basis such as consent, contract or legitimate interest.' },
-          { term: 'Purpose limitation', desc: 'Data is used only for the purpose it was collected for (e.g. contact request).' },
-          { term: 'Storage limitation', desc: 'Data is kept only as long as necessary or legally required.' },
-          { term: 'Data subject rights', desc: 'People can request access, correction, deletion or export of their data.' },
-        ]
-      },
-      {
-        id: 'security',
-        kicker: 'Security',
-        title: 'Technical safeguards',
-        items: [
-          { term: 'TLS 1.3', desc: 'Modern HTTPS encryption protects data in transit.' },
-          { term: 'X-Frame-Options', desc: 'Prevents the site from being embedded elsewhere to reduce clickjacking.' },
-          { term: 'Content Security Policy (CSP)', desc: 'Defines trusted sources for scripts and assets to block XSS.' },
-          { term: 'HSTS', desc: 'Enforces HTTPS so traffic is not downgraded to http.' },
-          { term: 'Rate limiting', desc: 'Caps requests per time frame to slow bots and brute-force attempts.' },
-          { term: '2FA', desc: 'Two factors for logins (e.g. app code) to harden access.' },
-          { term: 'DB encryption at rest', desc: 'Databases stay encrypted on disk, not just in transit.' },
-          { term: 'Secrets in vault', desc: 'API keys and passwords live in a secure vault, not in code.' },
-          { term: 'IP allowlisting', desc: 'Only approved IPs can reach sensitive areas like admin tooling.' },
-          { term: 'Audit logging', desc: 'Important actions are logged so anomalies can be traced.' },
-          { term: 'Automated vulnerability scans', desc: 'Tools check the site regularly for known weaknesses.' },
-          { term: 'Regular security audits', desc: 'Scheduled reviews of configs, patches and dependencies.' },
-          { term: 'Threat modelling', desc: 'Systematically map attack paths and protect sensitive data.' },
-        ]
-      },
-      {
-        id: 'docs',
-        kicker: 'Docs',
-        title: 'Documents & templates',
-        items: [
-          { term: 'DPA (Data Processing Agreement)', desc: 'Agreement defining how I process client data securely as a processor.' },
-          { term: 'Record of Processing Activities', desc: 'List of processes that use personal data, such as contact forms or newsletters.' },
-        ]
-      },
-    ]
-  : [
-      {
-        id: 'principles',
-        kicker: 'Grundprinzipien',
-        title: 'Datenschutz-Prinzipien',
-        items: [
-          { term: 'Privacy by Design', desc: 'Datenschutz wird von Anfang an mitgedacht. Ich reduziere Daten und sichere sie früh.' },
-          { term: 'Datenminimierung', desc: 'Nur wirklich notwendige Daten erheben — keine überflüssigen Pflichtfelder.' },
-          { term: 'EU-Hosting', desc: 'Webseite und Daten liegen auf Servern in Deutschland/EU, damit EU-Recht greift.' },
-          { term: 'Transparenz', desc: 'Offenlegen, welche Daten wofür verarbeitet werden und welche Dienste laufen; gerne Open Source.' },
-        ]
-      },
-      {
-        id: 'gdpr',
-        kicker: 'DSGVO',
-        title: 'DSGVO-Grundlagen',
-        items: [
-          { term: 'Rechtmäßigkeit (Art. 6 DSGVO)', desc: 'Verarbeitung nur mit Rechtsgrundlage wie Einwilligung, Vertrag oder berechtigtem Interesse.' },
-          { term: 'Zweckbindung', desc: 'Daten werden nur für den Zweck genutzt, für den sie erhoben wurden (z. B. Kontaktanfrage).' },
-          { term: 'Speicherbegrenzung', desc: 'Daten bleiben nur so lange, wie es nötig oder gesetzlich gefordert ist.' },
-          { term: 'Betroffenenrechte', desc: 'Auskunft, Berichtigung, Löschung oder Export können jederzeit angefragt werden.' },
-        ]
-      },
-      {
-        id: 'security',
-        kicker: 'Sicherheit',
-        title: 'Technische Sicherheitsmaßnahmen',
-        items: [
-          { term: 'TLS 1.3', desc: 'Verschlüsselte https-Verbindung schützt Daten beim Transport.' },
-          { term: 'X-Frame-Options', desc: 'Verhindert fremdes Einbetten und erschwert Clickjacking.' },
-          { term: 'Content Security Policy (CSP)', desc: 'Legt vertrauenswürdige Quellen für Skripte/Bilder fest und schützt vor XSS.' },
-          { term: 'HSTS', desc: 'Erzwingt dauerhaft https, damit kein Downgrade auf http möglich ist.' },
-          { term: 'Rate Limiting', desc: 'Begrenzt Anfragen pro Zeitfenster, schützt vor Bots und Brute-Force.' },
-          { term: '2FA', desc: 'Zwei Faktoren beim Login (z. B. App-Code) erhöhen die Sicherheit deutlich.' },
-          { term: 'DB encryption at rest', desc: 'Datenbank bleibt auch auf der Festplatte verschlüsselt.' },
-          { term: 'Secrets in Vault', desc: 'API-Keys und Passwörter liegen in einem sicheren Tresor statt im Code.' },
-          { term: 'IP-Allowlisting', desc: 'Nur freigegebene IPs dürfen sensible Bereiche wie Admin-Zugänge erreichen.' },
-          { term: 'Audit Logging', desc: 'Wichtige Aktionen werden protokolliert, um Auffälligkeiten nachzuvollziehen.' },
-          { term: 'Automated Vulnerability Scans', desc: 'Automatische Tools prüfen regelmäßig auf bekannte Schwachstellen.' },
-          { term: 'Regular Security Audits', desc: 'Regelmäßige Checks von Konfigurationen, Patches und Abhängigkeiten.' },
-          { term: 'Threat Modelling', desc: 'Systematisch prüfen, wo Angriffe möglich sind, und passende Maßnahmen ableiten.' },
-        ]
-      },
-      {
-        id: 'docs',
-        kicker: 'Vorlagen',
-        title: 'Dokumente & Muster',
-        items: [
-          { term: 'AVV (Auftragsverarbeitungsvertrag)', desc: 'Regelt, wie ich personenbezogene Daten im Auftrag verarbeite und schütze.' },
-          { term: 'Verzeichnis von Verarbeitungstätigkeiten', desc: 'Liste aller Prozesse mit personenbezogenen Daten, z. B. Kontaktformular oder Newsletter.' },
-        ]
-      },
-    ]
-)
+const privacySections = computed(() => {
+  const t = (de, en) => lang.value === 'en' ? en : de
+  return [
+    {
+      id: 'principles', kicker: 'Website', title: t('Welche Angaben brauchst du wirklich?', 'What do you actually need to know?'),
+      items: [
+        { term: t('Anfrage', 'Enquiry'), desc: t('Reicht die E-Mail-Adresse für ein Angebot? Dann kann die Telefonnummer freiwillig bleiben. Halte fest, wofür du die Angaben brauchst und wer die Nachricht erhält.', 'If an email address is enough for a quote, the phone number can be optional. Record why you need each field and who receives the message.') },
+        { term: t('Externe Dienste', 'Third-party services'), desc: t('Öffne die Website ohne Anmeldung. Welche Anbieter erhalten schon beim Laden Daten? Prüfe auch Karten, Videos und den Browserspeicher. § 25 TDDDG erfasst mehr als Cookies. Ohne Ausnahme ist vor dem Speichern oder Auslesen eine Einwilligung nötig.', 'Check which providers receive data before anyone signs in. Look at maps, videos and browser storage. Section 25 TDDDG covers more than cookies. Unless an exception applies, obtain consent before storing or accessing information.'), url: 'https://www.gesetze-im-internet.de/ttdsg/__25.html', label: '§ 25 TDDDG' }
+      ]
+    },
+    {
+      id: 'gdpr', kicker: t('DSGVO', 'GDPR'), title: t('Wo bleibt die Anfrage nach dem Angebot?', 'Where does the enquiry go after the quote?'),
+      items: [
+        { term: t('Kopien', 'Copies'), desc: t('Liegt die Nachricht noch im Postfach, im Kundenordner und in der Kalkulation? Kläre für jede Verwendung Zweck, Rechtsgrundlage, Zugriffe und Löschfrist. Informiere die Person schon bei der Erhebung.', 'Check the inbox, customer folder and spreadsheet. Identify the purpose, legal basis, access and retention for each use. Inform the person when collecting the data.') },
+        { term: t('Dienstleister', 'Providers'), desc: t('Wer betreibt Postfach und Auftragssoftware? Prüfe, ob eine Auftragsverarbeitung vorliegt und welche Vereinbarungen und Garantien bei einer Übermittlung ins Ausland nötig sind.', 'Who hosts your mail and order system? Check processor roles, contracts and safeguards for international transfers.'), label: t('DSGVO, Art. 13, 28 und 44 ff.', 'GDPR, Articles 13, 28 and 44 onwards'), url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj' }
+      ]
+    },
+    {
+      id: 'security', kicker: t('IT und Automatisierung', 'IT and automation'), title: t('Was passiert, wenn etwas schiefgeht?', 'What happens if something goes wrong?'),
+      items: [
+        { term: t('Freigabe', 'Approval'), desc: t('Eine Bestätigung enthält sieben Stück, bestellt waren sechs. Wer sieht beide Angaben und kann den Vorgang stoppen? Teste diesen Fall mit Beispieldaten, bevor echte Bestellungen verschickt werden.', 'A supplier confirms seven items when you ordered six. Who can see both figures and stop the process? Try this with sample data before sending real orders.') },
+        { term: t('Ausfall', 'Outage'), desc: t('Wer kann auf das Postfach zugreifen, wenn die zuständige Person fehlt? Sind die Zugänge mit einem zweiten Faktor geschützt? Wann hat jemand den Auftragsordner zuletzt aus einem Backup wiederhergestellt?', 'Who can open the mailbox if the usual person is away? Do accounts use a second factor? When did someone last restore the orders folder from backup?') }
+      ]
+    },
+    {
+      id: 'nis2', kicker: 'NIS-2', title: t('Was betrifft deinen Betrieb?', 'Does your business fall within scope?'),
+      items: [
+        { term: t('Einordnung', 'Scope'), desc: t('In Deutschland gilt das Umsetzungsgesetz seit dem 6. Dezember 2025. Prüfe Tätigkeit, Branche, Größe und Sonderfälle nach § 28 BSIG. Eine Sicherheitsfrage deines Auftraggebers allein macht deinen Betrieb noch nicht meldepflichtig.', 'The German implementing law has applied since 6 December 2025. Check activities, sector, size and special cases under section 28 BSIG. A customer’s security questionnaire alone does not trigger statutory reporting duties.'), url: 'https://www.gesetze-im-internet.de/bsig_2025/__28.html', label: '§ 28 BSIG' },
+        { term: t('Zuständigkeiten', 'Responsibilities'), desc: t('Für betroffene Einrichtungen gehören Risikomanagement, Registrierung und ein Meldeweg für erhebliche Sicherheitsvorfälle auf die Tagesordnung. Die Geschäftsleitung muss die Maßnahmen umsetzen und überwachen. Auch Zulieferer können vertragliche Anforderungen erhalten.', 'In-scope organisations need risk management, registration and a reporting process for significant incidents. Management must implement and oversee measures. Suppliers may also face contractual requirements.'), url: 'https://www.gesetze-im-internet.de/bsig_2025/BJNR12D0B0025.html', label: '§§ 30, 32, 33, 38 BSIG' },
+        { term: t('Erste Schritte', 'First steps'), desc: t('Legt fest, wer einen Vorfall bewertet und wer das BSI informiert. Für erhebliche Vorfälle gilt grundsätzlich eine frühe Erstmeldung binnen 24 Stunden und eine Meldung binnen 72 Stunden ab Kenntnis. Prüft unabhängig davon, ob personenbezogene Daten betroffen sind und eine Meldung nach Art. 33 DSGVO nötig ist.', 'Decide who assesses incidents and contacts the BSI. Significant incidents generally require an early warning within 24 hours and a notification within 72 hours of awareness. Separately assess any personal data breach under Article 33 GDPR.'), url: 'https://mip2.bsi.bund.de/de/info-nis2-registrierung/', label: 'BSI · NIS-2' }
+      ]
+    }
+  ]
+})
 
 function openPrivacy(){
   showPrivacy.value = true
@@ -785,6 +522,16 @@ function unlockBodyScroll(){
 </script>
 
 <style scoped>
+.thesis-quote { margin: 0 0 1.5rem; border-left: 3px solid var(--accent-raw); padding-left:1rem; font-size:clamp(1rem,2vw,1.25rem); color:#f1f8fe }
+.thesis-quote cite { display:block; font-size:.875rem; color:#c8dae7; margin-top:.4rem }
+.updates { margin: 1.5rem auto 4rem; max-width: 1080px }
+.updates .projects-header { gap: .75rem; flex-wrap: wrap }
+.updates .projects-header a, .update-card span, .update-card strong { color: var(--accent-label, var(--accent-raw)); font-weight: 600 }
+.update-card { display: flex; flex-direction: column; gap: .65rem; padding: clamp(1.1rem, 3vw, 1.8rem); background: #101f2ad9 }
+.update-card span { font: 600 .82rem monospace; letter-spacing: .07em; text-transform: uppercase }
+.update-card h3 { font-weight: 700; font-size: clamp(1.25rem, 2.2vw, 1.55rem); line-height: 1.2 }
+.update-card p { color: #cbd9e4; margin-bottom: .6rem }
+.update-card strong { margin-top: auto }
 .home-page{
   margin: 0;
   padding: 0;
@@ -795,7 +542,7 @@ function unlockBodyScroll(){
 .home-page :deep(a){ text-decoration: none; }
 .hero-banner{
   position: relative;
-  min-height: 100vh;
+  min-height: calc(100svh - 2rem);
   display:flex;
   flex-direction:column;
   gap: 18px;
@@ -816,42 +563,25 @@ function unlockBodyScroll(){
   margin: 0 auto;
   padding: 0 0.75rem;
 }
-.cli-symbol{
-  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  color: rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .92);
-  display: inline-flex;
-  align-items: center;
-}
-.brand-label{
-  font-weight: 700;
-  color: #eaf6f7;
-  letter-spacing: 0.3px;
-}
-.badge-ghost{
-  padding: 6px 12px;
-  border-radius: 9999px;
-  border:1px solid rgba(255,255,255,.16);
-  background: rgba(255,255,255,.06);
-  color:#d7e9f5;
-  font-size: 0.85rem;
-}
+.brand-logo { width:clamp(150px, 16vw, 212px); height:auto }
 .headline{
-  margin-top: 16px;
+  margin-top: 4px;
   display:flex;
   flex-direction:column;
   gap: 4px;
-  font-size: clamp(2.5rem, 5vw, 4.2rem);
-  font-weight: 800;
+  font-size: clamp(2.5rem, 4.8vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -.037em;
+  font-weight: 750;
   color:#fff;
 }
-.headline .accent{ color: var(--accent-raw, var(--accent-default, #f0c33c)); }
+.headline .accent{ color: var(--accent-label, var(--accent-raw)); }
 .subtitle{
   margin-top: 8px;
   color:#d9e7ee;
   font-size: clamp(1rem, 2.2vw, 1.1rem);
-  max-width: min(70ch, 90vw);
+  max-width: min(66ch, 90vw);
+  text-wrap: pretty;
   margin-left:auto;
   margin-right:auto;
 }
@@ -863,6 +593,7 @@ function unlockBodyScroll(){
   justify-content:center;
 }
 .cta{
+  position: relative;
   border-radius: 14px;
   padding: 12px 18px;
   font-weight: 700;
@@ -883,112 +614,36 @@ function unlockBodyScroll(){
 }
 .cta.ghost:hover{ border-color: rgba(255,255,255,.25); }
 .cta.primary:hover{ transform: translateY(-1px); }
-.hero-card{
-  position: relative;
-  border:1px solid rgba(255,255,255,.12);
-  border-radius: 16px;
-  overflow: hidden;
+.trust-group { width: 100%; margin: 22px auto 0 }
+.trust-cards {
+  display: grid; grid-template-columns: repeat(3, minmax(0,1fr));
+  grid-auto-rows: 1fr; gap: clamp(12px, 2vw, 24px);
 }
-.trust-cards{
-  margin-top: 30px;
-  display:grid;
-  grid-template-columns: repeat(3, minmax(250px,1fr));
-  gap: clamp(14px, 2vw, 18px);
-  width: min(100%, 1280px);
-  margin-left:auto;
-  margin-right:auto;
-  align-items: start;
+.trust-card {
+  position: relative; display: flex; align-items: center; gap: 14px;
+  min-width: 0; min-height: 116px; padding: 18px 26px 18px 18px;
+  background: linear-gradient(140deg, #1a2c3cf2, #204c68d1);
+  border: 1px solid #ffffff38; border-radius: 16px;
+  text-align: left; transition: background-color .18s, border-color .18s;
 }
-.trust-card{
-  text-align:left;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  position: relative;
-  --hover: rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .35);
-  border-radius: 18px;
-  overflow: visible;
+.trust-card:hover, .trust-card[aria-expanded=true] { border-color: var(--accent-raw); background-color: #37546b }
+.icon-badge {
+  color:var(--accent-raw);
+  display: grid; place-items:center; width:42px; height:42px; flex-shrink:0;
+  border-radius:12px; border: 1px solid #ffffff30;
 }
-.card-top{
-  position: relative;
-  z-index: 2;
-  background: linear-gradient(140deg, rgba(26,44,60,.95), rgba(32,76,104,.82));
-  border:1px solid rgba(255,255,255,.22);
-  border-radius: 14px;
-  padding: 16px 16px 18px;
-  display:flex;
-  gap:12px;
-  align-items:center;
-  justify-content:center;
-  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
-  text-align: left;
+.card-text { display:grid; gap:.3rem; line-height:1.4; hyphens:none }
+.card-text strong { color:white; font-size:1.05rem }
+.card-text span { color:#d5dfeb; font-size:.92rem }
+.disclosure { position:absolute; right:10px; top:12px; color:#bcd3de; transition:transform .18s }
+[aria-expanded=true] .disclosure { transform:rotate(180deg); color:var(--accent-raw) }
+#trust-detail { margin-top:12px; padding:16px 20px; border:1px solid #ffffff25; background:#0d1e2ded; border-radius:14px; text-align:left }
+@media (min-width: 641px) and (max-width: 970px) {
+  .trust-card { flex-direction:column; padding:16px; gap:10px; text-align:center }
 }
-.card-text{ display:flex; flex-direction:column; justify-content:center; text-align:center; align-items:center; }
-.card-text{
-  display:flex; flex-direction:column; justify-content:center; text-align:center; align-items:center;
-  writing-mode: horizontal-tb;
-  letter-spacing: normal;
-  white-space: normal;
-}
-.icon-badge{
-  width: 42px; height: 42px;
-  border-radius: 12px;
-  display:flex; align-items:center; justify-content:center;
-  border:1px solid rgba(255,255,255,.16);
-  flex-shrink:0;
-}
-.icon-emoji svg{
-  width: 22px;
-  height: 22px;
-  stroke: rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), 1);
-  color: rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), 1);
-  fill: none;
-}
-.card-bottom{
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  top: calc(100% + clamp(6px, 1vw, 10px));
-  z-index: 1;
-  border-radius: 14px;
-  background: linear-gradient(150deg, rgba(46,82,110,.9), rgba(58,110,140,.78));
-  border:1px solid rgba(255,255,255,.24);
-  padding: 16px;
-  opacity: 0;
-  transform: translateY(calc(-1 * clamp(24px, 4vw, 34px))) scale(.98);
-  max-height: 240px;
-  overflow: hidden;
-  transition: opacity .25s ease, transform .3s ease, border-color .25s ease, box-shadow .25s ease;
-  text-align:center;
-  pointer-events: none;
-  visibility: hidden;
-}
-.trust-hint{
-  display:none;
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #dfe7f1;
-  margin-top: 6px;
-}
-.raise:hover,
-.raise:focus{
-  box-shadow: none;
-  transform: none;
-}
-.trust-card.active .card-top{
-  transform: none;
-  box-shadow: 0 0.35em 0.6em -0.35em var(--hover);
-  border-color: rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .32);
-}
-.trust-card.active .card-bottom{
-  opacity:1;
-  transform: translateY(-12px);
-  max-height: 320px;
-  border-color: rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .34);
-  box-shadow: 0 18px 50px rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .12);
-  pointer-events: auto;
-  visibility: visible;
+@media (max-width:640px) {
+  .trust-cards { grid-template-columns: 1fr }
+  .trust-card { min-height: 94px; padding:14px 28px 14px 14px }
 }
 .scroll-indicator{
   display:flex;
@@ -1002,7 +657,7 @@ function unlockBodyScroll(){
   border:2px solid rgba(255,255,255,.4);
   border-radius: 14px;
   position: relative;
-  margin-top: 10vh;
+  margin-top: clamp(10px,4vh,36px);
 }
 .wheel{
   width:4px; height:10px;
@@ -1021,38 +676,6 @@ function unlockBodyScroll(){
   width:8px; height:8px; border-radius:999px;
   background: rgba(255,255,255,.7);
 }
-.services-section{
-  padding: 0 1.25rem;
-  text-align:center;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-.services-header h2{
-  color:#fff; font-size: clamp(2rem,3vw,2.6rem); font-weight:800;
-}
-.services-header p{ color:#d8e6ee; margin-top:6px; }
-.services-grid{
-  margin-top: clamp(1.75rem, 3vw, 2.6rem);
-  display:grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
-  gap: clamp(1rem, 2vw, 1.5rem);
-}
-.service-card{
-  background: linear-gradient(160deg, rgba(17,28,40,.85), rgba(28,48,66,.65));
-  border:1px solid rgba(255,255,255,.12);
-  border-radius: 20px;
-  padding: 22px;
-  box-shadow: 0 25px 60px rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .08);
-  text-align:left;
-}
-.icon-dot{
-  width:18px; height:18px; border-radius:999px;
-  background: radial-gradient(circle, rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), 0.9) 0%, rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), 0.15) 70%);
-  margin-bottom:10px;
-}
-.service-title{ color:#fff; font-weight:700; font-size:1.05rem; }
-.service-desc{ color:#d1d9e2; font-size: .95rem; margin-top:4px; }
-.center-cta{ margin-top: clamp(1.5rem, 3vw, 2rem); display:inline-flex; }
 .contact-cta{
   margin-top: clamp(2rem, 4vw, 3rem);
   display:flex;
@@ -1111,6 +734,7 @@ function unlockBodyScroll(){
   flex-direction:column;
 }
 .project-image{
+  width:100%; object-fit:cover;
   width: 100%;
   aspect-ratio: 16 / 9;
   height: clamp(180px, 26vw, 240px);
@@ -1189,24 +813,6 @@ function unlockBodyScroll(){
   .hero-banner{
     padding: 1.25rem 1rem 4.5rem;
   }
-  .trust-cards{
-    grid-template-columns: repeat(3, minmax(0,1fr));
-    gap: 14px;
-    width: min(100%, 1100px);
-  }
-  .card-top{
-    padding: 14px 12px 16px;
-  }
-  .card-bottom{
-    left: 8px;
-    right: 8px;
-  }
-  .services-grid{
-    grid-template-columns: repeat(2, minmax(0,1fr));
-  }
-  .service-card{
-    padding: 18px;
-  }
   .projects-grid{
     grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
   }
@@ -1216,9 +822,9 @@ function unlockBodyScroll(){
   .home-page{ padding: 0; }
   .hero-banner{
     min-height: 94vh;
-    padding: 1.2rem 0.75rem 4rem;
+    padding: 2.25rem 0 1rem;
   }
-  .headline{ font-size: clamp(2rem, 8vw, 2.6rem); }
+  .headline{ font-size: clamp(1.45rem, 7vw, 2.6rem); line-height: 1.22; }
   .subtitle{
     font-size: 0.95rem;
     max-width: 32ch;
@@ -1227,22 +833,9 @@ function unlockBodyScroll(){
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
+    max-width: 390px; margin-inline: auto;
   }
   .cta{ width: 100%; text-align: center; }
-  .services-section{
-    padding: 0 0.75rem;
-  }
-  .services-grid{
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-  .service-card{
-    padding: 14px;
-    border-radius: 16px;
-  }
-  .service-title{ font-size: 1rem; }
-  .service-desc{ font-size: 0.9rem; }
-
   .contact-cta{
     margin-top: clamp(3rem, 8vw, 3.8rem);
   }
@@ -1254,83 +847,6 @@ function unlockBodyScroll(){
     display:block;
     animation: swipe 1.2s ease-in-out infinite;
     position: relative;
-  }
-  .hero-card{
-    border: none;
-    box-shadow: none;
-  }
-  .trust-cards{
-    grid-template-columns: 1fr;
-    gap: 14px;
-    padding: 0 clamp(10px, 4vw, 18px);
-    justify-items: center;
-  }
-  .trust-card{
-    display:flex;
-    flex-direction:column;
-    gap: 14px;
-    padding: 0;
-    width: min(520px, 100%);
-    margin: 0 auto;
-    align-items: stretch;
-  }
-  .card-top{
-    background: linear-gradient(140deg, rgba(16,30,44,.95), rgba(32,70,104,.85));
-    border: 1px solid rgba(255,255,255,.18);
-    padding: 16px;
-    display:flex;
-    flex-direction:column;
-    gap: 8px;
-    align-items:flex-start;
-    justify-content:flex-start;
-    width: 100%;
-  }
-  .card-text{
-    align-items:flex-start;
-    text-align:left;
-  }
-  .card-bottom{
-    position: relative;
-    opacity: 0;
-    max-height: 0;
-    padding: 0;
-    border-radius: 16px;
-    border: 1px solid rgba(255,255,255,.16);
-    background: rgba(255,255,255,0.03);
-    box-shadow: none;
-    transform: translateX(0);
-    transition: none;
-    width: 100%;
-    visibility: hidden;
-    pointer-events: none;
-  }
-  .trust-card.active .card-bottom{
-    opacity: 1;
-    max-height: 360px;
-    padding: 16px;
-    transform: translateX(clamp(10px, 4vw, 18px));
-    transition: max-height .4s ease, opacity .4s ease, padding .3s ease, transform .3s ease;
-    visibility: visible;
-    pointer-events: auto;
-  }
-  .trust-card.active .card-bottom p{
-    color: #d6deee;
-    text-align:left;
-    line-height:1.5;
-  }
-
-  .card-top{ transition: none; }
-  .trust-card.active .card-top{
-    align-self:flex-start;
-    transform: none;
-  }
-  .trust-card.active .card-bottom{ align-self:flex-end; }
-  .trust-hint{
-    display:inline-flex;
-    align-self:flex-start;
-    border: 1px dashed rgba(255,255,255,.4);
-    padding: 5px 10px;
-    border-radius: 999px;
   }
   .projects-grid{
     grid-template-columns: 1fr;
@@ -1365,12 +881,7 @@ function unlockBodyScroll(){
     font-size: 0.9rem;
     padding: 0.55rem 0;
   }
-  .trust-cards{
-    display: none;
-  }
-  .trust-cards.mobile-reveal{
-    display: grid;
-  }
+  .scroll-indicator { display: none }
   .scroll-indicator{
     margin-top: 12px;
   }
@@ -1479,7 +990,7 @@ function unlockBodyScroll(){
 .privacy-body{
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  overflow-y: auto;
   padding: 4px 4px 22px;
   display:flex;
   flex-direction:column;
@@ -1492,6 +1003,7 @@ function unlockBodyScroll(){
 .privacy-body::-webkit-scrollbar-thumb{ background: rgba(255,255,255,.12); border-radius: 999px; }
 
 .accordion-item{
+  flex-shrink: 0;
   background: rgba(255,255,255,.025);
   border:1px solid rgba(255,255,255,.08);
   border-radius: 14px;
@@ -1706,6 +1218,7 @@ function unlockBodyScroll(){
     transition: opacity .34s ease, transform .34s ease, max-height .36s ease, margin .36s ease;
   }
   .accordion-hidden-mobile{
+    display:none;
     opacity: 0;
     max-height: 0;
     margin: 0;
@@ -1739,12 +1252,10 @@ function unlockBodyScroll(){
 
 @media (max-width: 480px){
   .headline{
-    font-size: clamp(1.6rem, 7vw, 1.9rem);
+    font-size: clamp(1.22rem, 6.7vw, 1.95rem);
     line-height: 1.2;
   }
-  .headline span{
-    white-space: nowrap;
-  }
+
 }
 
 @media (max-width: 400px){
@@ -1880,4 +1391,8 @@ function unlockBodyScroll(){
   border-radius: 999px;
   border: 2px solid rgba(12,18,28,.7);
 }
+/* A single scroll area keeps the full guide reachable on short screens. */
+.privacy-modal { overflow-y:auto; max-height:calc(100dvh - 32px) }
+.privacy-body { flex:0 0 auto; max-height:none; overflow:visible }
+.privacy-body .accordion-item[data-section-id] .accordion-panel { max-height:none; overflow:visible; padding-bottom:18px }
 </style>

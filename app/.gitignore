@@ -8,7 +8,6 @@
 # vendor/ wird versioniert, damit Deployment ohne Composer möglich ist
 # Achtung: vergrößert das Repo deutlich
 # vendor/
-composer.lock
 
 # Logs
 logs/

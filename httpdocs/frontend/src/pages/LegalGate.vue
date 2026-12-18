@@ -47,7 +47,8 @@ onMounted(() => {
   // Session pass for this tab
   try { sessionStorage.setItem('legal_pass', '1') } catch (e) {}
 
-  const target = route.query.target || '/impressum'
+  const target = ['/impressum', '/datenschutz', '/privacy', '/publisher'].includes(route.query.target)
+    ? route.query.target : '/impressum'
   setTimeout(() => {
     router.replace(String(target))
   }, 650)

@@ -262,7 +262,7 @@
         service: selectedService?.title || ''
       }"
       :lang="lang"
-      :company-email="lang === 'en' ? 'info@specialcode.de' : 'info@spezialcode.de'"
+      company-email="info@specialcode.de"
       @close="showBackendPopup = false"
       @email-opened="onEmailFallbackUsed"
     />
@@ -616,29 +616,7 @@ const altchaWidget = ref(null)
 const altchaVerified = ref(false)
 const showBackendPopup = ref(false)
 
-const API_URL = (() => {
-  const envUrl = import.meta.env?.VITE_INQUIRY_API
-  if (envUrl && envUrl.trim() !== '') {
-    return envUrl
-  }
-  if (typeof window !== 'undefined') {
-    const origin = window.location.origin ?? ''
-    const knownHosts = [
-      'https://specialcode.de',
-      'https://www.specialcode.de',
-      'https://spezialcode.de',
-      'https://www.spezialcode.de'
-    ]
-    if (knownHosts.includes(origin)) {
-      return `${origin}/api/submit.php`
-    }
-    if (/https?:\/\/(localhost|127\.0\.0\.1)/i.test(origin)) {
-      return 'http://127.0.0.1:8000/api/submit.php'
-    }
-  }
-  return '/api/submit.php'
-})()
-
+const API_URL = import.meta.env.VITE_INQUIRY_API || '/api/submit.php'
 const CHALLENGE_URL = (() => {
   if (API_URL.includes('submit.php')) {
     return API_URL.replace('submit.php', 'challenge.php')
@@ -783,6 +761,8 @@ async function submitInquiry(){
     const data = await res.json()
 
     if (!res.ok) {
+      altchaVerified.value = false
+      altchaWidget.value?.reset()
       if (res.status === 0 || res.status >= 500) {
         showBackendPopup.value = true
         return
@@ -847,7 +827,7 @@ function setSpotlight(e){
 }
 .steps-list{
   display:grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 8px 14px;
   padding: 0;
   margin: 0;
@@ -880,7 +860,7 @@ function setSpotlight(e){
 }
 .offerings-grid{
   display:grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 14px;
 }
 .offering-item{
@@ -951,7 +931,7 @@ function setSpotlight(e){
   padding:0;
   margin:0;
   display:grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 8px 12px;
 }
 .package-list li{
@@ -996,23 +976,22 @@ function setSpotlight(e){
 }
 .hero-media{
   display:flex;
-  justify-content:center;
-  align-items:center;
+  justify-content:flex-end;
 }
 .media-frame{
   position:relative;
   width:100%;
-  max-width: 260px;
-  aspect-ratio: 1 / 1;
+  max-width: 100%;
+  aspect-ratio: 4 / 3;
   border-radius: 18px;
   overflow:hidden;
   background: linear-gradient(
     135deg,
-    rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .45),
-    rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .28)
+    rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .25),
+    rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .18)
   );
-  border:1px solid rgba(255,255,255,.2);
-  box-shadow: 0 16px 50px rgba(0,0,0,.24);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow: 0 16px 50px rgba(0,0,0,.28);
 }
 .services-page .spotlight-card{
   background: linear-gradient(150deg, rgba(10,16,26,.92), rgba(14,32,44,.86));
@@ -1022,14 +1001,10 @@ function setSpotlight(e){
 .media-overlay{
   position:absolute;
   inset:0;
-  padding: 16px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:
-    radial-gradient(circle at 20% 20%, rgba(255,255,255,.12), transparent 50%),
-    radial-gradient(circle at 80% 80%, rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .18), transparent 55%),
-    linear-gradient(145deg, rgba(20,28,40,.78), rgba(12,24,34,.68));
+  padding: 18px;
+  background: radial-gradient(circle at 20% 20%, rgba(255,255,255,.05), transparent 45%),
+              radial-gradient(circle at 80% 80%, rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .12), transparent 50%),
+              rgba(6,10,16,.72);
 }
 .chip{
   display:inline-flex;
@@ -1063,7 +1038,7 @@ function setSpotlight(e){
 .success-message{ padding:10px 12px; background: rgba(34,197,94,.1); border:1px solid rgba(34,197,94,.3); border-radius:8px; color:#22c55e; font-size:14px; margin-top:8px }
 .secondary-grid{
   display:grid;
-  grid-template-columns: repeat(auto-fit,minmax(320px,1fr));
+  grid-template-columns: repeat(auto-fit,minmax(min(100%, 320px), 1fr));
   gap:14px;
 }
 .primary-package{
@@ -1086,10 +1061,11 @@ function setSpotlight(e){
 .accent-close-btn:hover{ transform: translateY(-1px); box-shadow: 0 14px 30px rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .45); }
 .accent-close-btn:active{ transform: translateY(0); opacity: .95; }
 .code-hero-img{
-  width:78%;
-  height:78%;
-  object-fit: contain;
-  display:block;
+  width:100%;
+  height:100%;
+  object-fit: cover;
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.35);
 }
 .services-page{
   padding-left: clamp(10px, 3.5vw, 18px);
@@ -1159,8 +1135,9 @@ function setSpotlight(e){
   }
 }
 .inquiry-overlay{
+  z-index: 400;
   width:100vw;
-  height:100vh;
+  height:100dvh;
   inset:0;
 }
 </style>

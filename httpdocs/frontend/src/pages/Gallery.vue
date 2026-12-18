@@ -1,132 +1,93 @@
 <template>
-  <div class="relative">
-    <header class="text-center py-8 relative z-10 text-white">
-      <h1 class="text-3xl font-semibold">{{ lang==='en' ? 'Sample Galleries' : 'Beispiel-Galerien' }}</h1>
-      <p class="text-zinc-300">{{ lang==='en' ? '⭐Best experience on desktop⭐' : '⭐Beste Erfahrung im Desktopmodus⭐' }}</p>
-    </header>
-    
-    <section class="relative z-10 px-4 max-w-6xl mx-auto">
-      <h2 class="text-white text-xl font-semibold mb-3">{{ lang==='en' ? 'Static Galleries' : 'Statische Gallerien' }}</h2>
-      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-10">
-        <div v-for="g in staticGalleries" :key="g.key" class="glass-card overflow-hidden cursor-pointer" @click="open(g.key)">
-          <div class="h-40 relative">
-            <img :src="g.img" alt="" class="w-full h-full object-cover" />
-            <div class="absolute inset-0 bg-black/35"></div>
-            <div class="absolute inset-x-0 bottom-0 p-3 text-white">
-              <h3 class="font-medium">{{ g.title }}</h3>
-              <p class="text-sm text-zinc-300">{{ g.desc }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <h2 class="text-white text-xl font-semibold mb-3">{{ lang==='en' ? 'Animated Galleries' : 'Animierte Gallerien' }}</h2>
-      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <div v-for="g in animatedGalleries" :key="g.key" class="glass-card overflow-hidden cursor-pointer" @click="open(g.key)">
-          <div class="h-40 relative">
-            <img :src="g.img" alt="" class="w-full h-full object-cover" />
-            <div class="absolute inset-0 bg-black/35"></div>
-            <div class="absolute inset-x-0 bottom-0 p-3 text-white">
-              <h3 class="font-medium">{{ g.title }}</h3>
-              <p class="text-sm text-zinc-300">{{ g.desc }}</p>
-            </div>
-          </div>
-        </div>
+  <div class="gallery-page">
+    <h1>{{ english ? 'Photo gallery' : 'Fotogalerie' }}</h1>
+    <section v-for="group in groups" :key="group.title">
+      <h2>{{ group.title }}</h2>
+      <div class="gallery-grid">
+        <button v-for="item in group.items" :key="item.title" type="button" class="preview"
+          aria-haspopup="dialog" @click="open(item)">
+          <GalleryPhoto :name="item.src" />
+          <span class="caption"><strong>{{ item.title }}</strong>{{ item.desc }}</span>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M7 17 17 7M7 7h10v10"/>
+          </svg>
+        </button>
       </div>
     </section>
-
-    <transition name="fade">
-      <div v-if="selected" class="fixed inset-0 z-50 bg-black/90">
-        <button
-          v-if="!detailOpen"
-          @click="close"
-          :aria-label="lang==='en' ? 'Close' : 'Schließen'"
-          class="absolute left-1/2 -translate-x-1/2 bottom-4 md:top-4 md:bottom-auto z-[60]
-                 bg-white/15 border border-white/30 backdrop-blur-md
-                 w-11 h-11 md:w-14 md:h-14 rounded-full text-white
-                 hover:bg-white/25 transition-colors shadow-lg flex items-center justify-center"
-        >✕</button>
-        <div class="h-full flex items-center justify-center p-6">
-          <component :is="current" @detail="onDetail" />
-        </div>
+    <dialog ref="dialog" :aria-label="selected?.title" @close="reset">
+      <button v-show="!detail" class="close-gallery" type="button" :aria-label="english ? 'Close' : 'Schließen'" @click="dialog.close()">✕</button>
+      <div class="stage">
+        <Suspense v-if="selected">
+          <component :is="selected.view" @detail="detail = $event" />
+          <template #fallback><span role="status">{{ english ? 'Loading…' : 'Wird geladen…' }}</span></template>
+        </Suspense>
       </div>
-    </transition>
+    </dialog>
+    <PhotoViewer ref="viewer" :english="english" />
   </div>
 </template>
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { provide, ref, shallowRef, computed, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
-import SlideGallery from '../components/gallery/SlideGallery.vue'
-import CardGallery from '../components/gallery/CardGallery.vue'
-import GridGallery from '../components/gallery/GridGallery.vue'
-import BoxGallery from '../components/gallery/BoxGallery.vue'
-import Hover from '../components/gallery/Hover.vue'
-import Masonry from '../components/gallery/Masonry.vue'
-import Thumbnail from '../components/gallery/Thumbnail.vue'
-import Vergleich from '../components/gallery/Vergleich.vue'
 
-// Language detection
+import GalleryPhoto from '../components/gallery/parts/GalleryPhoto.vue'
+import PhotoViewer from '../components/gallery/parts/PhotoViewer.vue'
+import { viewerKey } from '../components/gallery/parts/gallery'
+
+const viewer = ref(null)
+provide(viewerKey, viewer)
 const route = useRoute()
-const lang = computed(() => {
-  const n = String(route.name || '')
-  if (n.startsWith('de-')) return 'de'
-  if (n.startsWith('en-')) return 'en'
-  try {
-    const pref = localStorage.getItem('preferred_lang')
-    if (pref === 'de' || pref === 'en') return pref
-  } catch (e) {}
-  return 'de'
-})
-
-// Close any open gallery overlay with ESC
-function onKeydown(e){
-  if (e.key === 'Escape' && selected.value){
-    e.preventDefault()
-    close()
-  }
+const english = computed(() => route.name === 'en-gallery')
+const views = import.meta.glob('../components/gallery/*.vue')
+function item(key, src, title, desc) {
+  return { src, title, desc, view: defineAsyncComponent(views['../components/gallery/' + key + '.vue']) }
 }
-onMounted(() => { try{ window.addEventListener('keydown', onKeydown) }catch{} })
-onBeforeUnmount(() => { try{ window.removeEventListener('keydown', onKeydown) }catch{} })
-
-const selected = ref(null)
-const detailOpen = ref(false)
-// Static galleries (localized titles/descriptions)
-const staticGalleries = computed(() => [
-  { key:'Modern1', title:'Hover', desc: lang.value==='en' ? 'Elegant hover effects with categories' : 'Elegante Hover-Effekte mit Kategorien', img: new URL('@/assets/Pictures/Gallery/Box/Ribe.jpg', import.meta.url).href },
-  { key:'Modern2', title:'Masonry', desc: lang.value==='en' ? 'Dynamic grid with lightbox' : 'Dynamisches Grid mit Lightbox', img: new URL('@/assets/Pictures/Gallery/Card/Himmel.jpg', import.meta.url).href },
-  { key:'Modern3', title:'Thumbnail', desc: lang.value==='en' ? 'Main image with thumbnail navigation' : 'Hauptbild mit Thumbnail-Navigation', img: new URL('@/assets/Pictures/Gallery/Card/Berge.jpg', import.meta.url).href },
-  { key:'Modern4', title: (lang.value==='en' ? 'Comparison' : 'Vergleich'), desc: lang.value==='en' ? 'Before/After Moon comparisons' : 'Vorher/Nachher Mond-Vergleiche', img: new URL('@/assets/Pictures/Gallery/Vergleich/Mond1.jpg', import.meta.url).href }
-])
-// Animated galleries (use canonical keys: Slide, Card, Grid, Box)
-const animatedGalleries = computed(() => [
-  { key:'Slide', title: (lang.value==='en' ? 'Sliding' : 'Schiebend'), desc: lang.value==='en' ? 'Beautiful city scenes with info panels' : 'Wunderschöne Stadtszenen mit Informationspanelen', img: new URL('@/assets/Pictures/Gallery/Slide/Alanya.jpg', import.meta.url).href },
-  { key:'Card', title: (lang.value==='en' ? 'Card' : 'Karten'), desc: lang.value==='en' ? 'Tilted cards with stylish hover effects' : 'Schräge Karten mit stilvollen Hover-Effekten', img: new URL('@/assets/Pictures/Gallery/Slide/Tokyostore.jpg', import.meta.url).href },
-  { key:'Grid', title: (lang.value==='en' ? 'Grid' : 'Raster'), desc: lang.value==='en' ? 'Interactive 3x3 grid' : 'Interaktives 3x3-Raster', img: new URL('@/assets/Pictures/Gallery/Slide/Schloss_Fürstlich_Drehna.jpg', import.meta.url).href },
-  { key:'Box', title: 'Box', desc: lang.value==='en' ? 'Flexible boxes with zoom effect' : 'Flexible Boxen mit Zoom-Effekt', img: new URL('@/assets/Pictures/Gallery/Slide/Side.jpg', import.meta.url).href }
-])
-function open(type) { selected.value = type }
-function close() { selected.value = null; detailOpen.value = false }
-function onDetail(open){ detailOpen.value = !!open }
-const current = computed(() => {
-  switch (selected.value) {
-    case 'Schiebend':
-    case 'Slide': return SlideGallery
-    case 'Karten':
-    case 'Card': return CardGallery
-    case 'Raster':
-    case 'Grid': return GridGallery
-    case 'Box': return BoxGallery
-    case 'Modern1': return Hover
-    case 'Modern2': return Masonry
-    case 'Modern3': return Thumbnail
-    case 'Modern4': return Vergleich
-    default: return null
-  }
+const groups = computed(() => {
+  const en = english.value
+  return [
+    { title: en ? 'Photo collections' : 'Bildserien', items: [
+      item('Hover', 'Ribe', 'Hover', en ? 'Places and nature' : 'Orte und Natur'),
+      item('Masonry', 'Himmel', 'Masonry', en ? 'Open a photo' : 'Fotos vergrößern'),
+      item('Thumbnail', 'Berge', en ? 'Slideshow' : 'Diashow', en ? 'From sea to peaks' : 'Vom Meer ins Gebirge'),
+      item('Vergleich', 'Mond1', en ? 'Comparison' : 'Vergleich', en ? 'Slide between moons' : 'Mondbilder vergleichen')
+    ] },
+    { title: en ? 'Interactive galleries' : 'Interaktive Galerien', items: [
+      item('SlideGallery', 'Alanya', en ? 'Cities' : 'Städte', en ? 'Explore four places' : 'Vier Orte entdecken'),
+      item('CardGallery', 'Tokyostore', en ? 'Cards' : 'Karten', en ? 'Unfold landscapes' : 'Landschaften aufklappen'),
+      item('GridGallery', 'Schloss_Fürstlich_Drehna', en ? 'Grid' : 'Raster', en ? 'Nine animal portraits' : 'Neun Tierporträts'),
+      item('BoxGallery', 'Side', en ? 'Boxes' : 'Boxen', en ? 'Zoom into details' : 'Details heranzoomen')
+    ] }
+  ]
 })
-
-// preview background no longer used – images are explicit in template
+const dialog = ref(null)
+const selected = shallowRef(null)
+const detail = ref(false)
+function open(item) {
+  selected.value = item
+  dialog.value.showModal()
+}
+function reset() {
+  selected.value = null
+  detail.value = false
+}
 </script>
-<style>
-.fade-enter-active,.fade-leave-active{transition:opacity .2s ease}
-.fade-enter-from,.fade-leave-to{opacity:0}
+<style scoped>
+.gallery-page { padding: clamp(.5rem, 3vw, 2rem) 0 }
+h1 { font-size: clamp(2rem,4vw,3rem); font-weight: 750 }
+h2 { font-size: 1.15rem; color: var(--accent-raw); font-weight: 600; margin: 1.75rem 0 .8rem }
+.gallery-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(.65rem,1.5vw,1.25rem) }
+.preview { position: relative; border-radius: 16px; overflow: hidden; background: #101f2a; border: 1px solid #ffffff33; text-align: left; min-height: 12rem; aspect-ratio: 1.25; width: 100% }
+.preview picture, .caption { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.preview picture { transition: transform .25s ease }
+.preview svg { position: absolute; top: .65rem; right: .65rem; background: #071322b5; border-radius: 50%; padding: 3px }
+.preview:is(:hover,:focus-visible) picture { transform: scale(1.05) }
+.preview:is(:hover,:focus-visible) { border-color: var(--accent-raw) }
+.caption { background: linear-gradient(transparent 25%, #06111b75 50%, #050e16fc); display: flex; justify-content: flex-end; flex-direction: column; padding: clamp(.7rem,1.5vw,1rem); font-size: .88rem; line-height: 1.35; color: #e3edf6 }
+strong { font-size: 1.15rem; margin-bottom: .15rem; color: white }
+dialog { width: 100%; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; background: #060d15; color: white; overscroll-behavior: contain }
+.close-gallery { position: fixed; top: max(10px,env(safe-area-inset-top)); right: max(12px,env(safe-area-inset-right)); z-index: 20; width: 44px; height: 44px; background: #112539; border: 1px solid #ffffff55; border-radius: 50% }
+.stage { display: flex; min-height: 100%; padding: 64px 12px 16px }
+.stage > :deep(*) { margin: auto; width: min(100%,1200px); min-width: 0 }
+@media (max-width: 880px) { .gallery-grid { grid-template-columns: repeat(2,minmax(0,1fr)) } }
+@media (max-width: 500px) { .preview { aspect-ratio: .88; min-height: 10.5rem } .caption { font-size: .8rem } strong { font-size: 1.02rem } }
 </style>

@@ -4,25 +4,25 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit3cd5805473e4091ffb726e64762ac760
+class ComposerStaticInitd95f7b77f7fb2a1900cf09dfb27eb0f0
 {
     public static $prefixLengthsPsr4 = array (
-        'P' => 
+        'P' =>
         array (
             'PHPMailer\\PHPMailer\\' => 20,
         ),
-        'A' => 
+        'A' =>
         array (
             'App\\' => 4,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'PHPMailer\\PHPMailer\\' => 
+        'PHPMailer\\PHPMailer\\' =>
         array (
             0 => __DIR__ . '/..' . '/phpmailer/phpmailer/src',
         ),
-        'App\\' => 
+        'App\\' =>
         array (
             0 => __DIR__ . '/../..' . '/src',
         ),
@@ -42,9 +42,9 @@ class ComposerStaticInit3cd5805473e4091ffb726e64762ac760
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit3cd5805473e4091ffb726e64762ac760::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit3cd5805473e4091ffb726e64762ac760::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit3cd5805473e4091ffb726e64762ac760::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitd95f7b77f7fb2a1900cf09dfb27eb0f0::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitd95f7b77f7fb2a1900cf09dfb27eb0f0::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitd95f7b77f7fb2a1900cf09dfb27eb0f0::$classMap;
 
         }, null, ClassLoader::class);
     }

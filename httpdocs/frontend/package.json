@@ -4,28 +4,23 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k -n php,vite -c yellow,cyan \"yarn php:dev\" \"vite\"",
+    "dev": "concurrently -k -n php,vite -c yellow,cyan \"npm run php:dev\" \"vite\"",
     "dev:vite": "vite",
-    "php:dev": "php -S 127.0.0.1:8000 ../router.php",
+    "php:dev": "php -S 127.0.0.1:8000 -t .. ../../router.php",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
     "altcha": "0.6.5",
-    "gsap": "^3.13.0",
-    "lodash": "^4.17.21",
     "pinia": "^2.2.6",
     "vue": "^3.5.12",
-    "vue-router": "^4.4.5",
-    "yarn": "^1.22.22"
+    "vue-router": "^4.4.5"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.4",
     "autoprefixer": "^10.4.20",
     "concurrently": "^8.2.2",
-    "nib": "^1.2.0",
     "postcss": "^8.4.49",
-    "stylus": "^0.64.0",
     "tailwindcss": "^3.4.17",
     "tailwindcss-animate": "^1.0.7",
     "vite": "^6.3.6"

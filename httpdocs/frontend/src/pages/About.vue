@@ -1,39 +1,45 @@
 <template>
   <section class="page-bottom-gap">
-    <h2 class="text-white text-2xl font-semibold">
+    <h1 class="text-white text-2xl font-semibold">
       {{ lang === 'en' ? "Hi, I'm" : 'Hi, ich bin' }} <span ref="twRef" class="typewriter-text"></span>
-    </h2>
+    </h1>
     <div class="mt-6 grid md:grid-cols-3 gap-6">
       <div class="glass-card md:col-span-2 p-6 text-center">
         <div class="text-zinc-300 space-y-4 max-w-none">
           <template v-if="lang === 'de'">
-            <p class="text-justify">
-              Ich heiße Cedric Arnhold, bin {{ age }} Jahre alt und studiere Wirtschaftsinformatik an der HTW Berlin. Neben dem Studium setze ich gern Ideen in funktionierende Projekte um – so wie diese Webseite. Während meines Pflichtpraktikums im BMDV konnte ich erste Erfahrungen in der Systemadministration sammeln und unterstütze seit 2025 auch <a href="https://netz23.de" target="_blank" rel="noopener" class="accent-link">netz23</a> bei Web- und Infrastrukturthemen.
+            <p class="text-left">
+              Ich heiße Cedric Arnhold, bin {{ age }} Jahre alt und arbeite als Fachinformatiker für Systemintegration an der Biobank Tübingen. Im Oktober 2026 habe ich mein Studium der Wirtschaftsinformatik an der HTW Berlin mit dem Bachelor of Science abgeschlossen. Während des Studiums war ich bei <a href="https://netz23.de" target="_blank" rel="noopener" class="accent-link">netz23</a> im Security Consulting tätig.
             </p>
-            <p class="text-justify">
-              Aktuell arbeite ich daran, einen eigenen Online-Shop aufzubauen und tauche dabei tiefer in WordPress ein. Parallel bereite ich mich auf Zertifizierungen im Bereich Server-Infrastruktur und Backup-Umgebungen vor. Außerdem betreue ich die Webseiten meines <a href="https://mz24.net/" target="_blank" rel="noopener" class="accent-link">Vaters</a> und meiner <a href="https://buntpapieratelier.de/" target="_blank" rel="noopener" class="accent-link">Freundin</a>. Im <RouterLink to="/blog" class="accent-link">Blog</RouterLink> halte ich Learnings und Projekte fest.
+            <p class="text-left">
+              Wenn jemand dieselben Daten zweimal eintippen muss, möchte ich wissen, woran das liegt. Für meine Bachelorarbeit habe ich mir angeschaut, wie ein Metallbaubetrieb Material bestellt. Mit n8n habe ich einen Prototyp gebaut, der Angebote vergleicht und fehlende Angaben meldet.
+            </p>
+            <p class="text-left">
+              Zu Hause betreibe ich mein Fotoarchiv auf einem Raspberry Pi. Ich betreue auch die Websites <a href="https://mz24.net/" target="_blank" rel="noopener" class="accent-link">meines Vaters</a> und <a href="https://buntpapieratelier.de/" target="_blank" rel="noopener" class="accent-link">meiner Freundin</a>. Über meine Projekte schreibe ich im <RouterLink to="/blog" class="accent-link">Blog</RouterLink>.
             </p>
           </template>
           <template v-else>
-            <p class="text-justify">
-              My name is Cedric Arnhold, I'm {{ age }} years old, and I'm studying Business Informatics at HTW Berlin. I enjoy turning ideas into working products—like this site. During my internship at the Federal Ministry for Digital and Transport (BMDV) I gained first experience in system administration and since 2025 I also support <a href="https://netz23.de" target="_blank" rel="noopener" class="accent-link">netz23</a> with web and infrastructure topics.
+            <p class="text-left">
+              I’m Cedric Arnhold, I’m {{ age }} and I work in IT systems integration at Biobank Tübingen. I graduated from HTW Berlin with a Bachelor of Science in Business Informatics in October 2026. During my studies I worked in security consulting at <a href="https://netz23.de" target="_blank" rel="noopener" class="accent-link">netz23</a>.
             </p>
-            <p class="text-justify">
-              I'm currently building an online store and digging deeper into WordPress, while preparing certifications in server infrastructure and backup setups. I also manage my <a href="https://mz24.net/" target="_blank" rel="noopener" class="accent-link">father's</a> and my <a href="https://buntpapieratelier.de/" target="_blank" rel="noopener" class="accent-link">girlfriend's</a> websites. I share more updates and learnings on the <RouterLink to="/blog" class="accent-link">Blog</RouterLink> page.
+            <p class="text-left">
+              I like finding out why people have to enter the same information twice. For my thesis, I followed a metalworking business through the process of ordering materials. I built a prototype in n8n that compares quotes and flags missing information for someone to review.
+            </p>
+            <p class="text-left">
+              At home I run a photo library on a Raspberry Pi. I also look after the websites of <a href="https://mz24.net/" target="_blank" rel="noopener" class="accent-link">my father</a> and <a href="https://buntpapieratelier.de/" target="_blank" rel="noopener" class="accent-link">my partner</a>. I write about these projects on my <RouterLink to="/blog/eng" class="accent-link">blog</RouterLink>.
             </p>
           </template>
         </div>
       </div>
       <div class="glass-card p-6 flex items-center justify-center">
-        <img src="@/assets/Pictures/Me.png" alt="Cedric" class="about-me" />
+        <img src="@/assets/Pictures/web/me.webp" alt="Cedric" class="about-me" />
       </div>
     </div>
 
     <!-- Skills Cloud -->
     <div class="skills-cloud glass-card mt-8 p-4 relative overflow-hidden">
       <h3 class="text-white font-medium mb-3">{{ lang === 'en' ? 'My Skills' : 'Meine Fähigkeiten' }}</h3>
-      <div class="relative w-full h-[40vh]">
-        <span v-for="(skill, i) in skills" :key="i" class="skill" :style="generateStyle()">{{ skill }}</span>
+      <div class="skill-field" ref="skillField">
+        <span v-for="skill in skills" :key="skill.name" class="skill" :style="skill.style">{{ skill.name }}</span>
       </div>
     </div>
 
@@ -41,7 +47,7 @@
     <div class="timeline mt-12">
       <h3 class="text-white font-medium mb-4">{{ lang === 'en' ? 'Resume' : 'Mein Lebenslauf' }}</h3>
       <ul>
-        <li v-for="ev in events" :key="ev.year">
+        <li v-for="(ev, index) in events" :key="index">
           <div>
             <time class="text-white font-medium">{{ ev.year }}: {{ ev.title }}</time>
             <p class="text-zinc-300">{{ ev.description }}</p>
@@ -57,20 +63,54 @@
   </section>
 </template>
 <script setup>
-import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { inject, ref, onMounted, onUnmounted, computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
-// Compute age based on birthday 2003-04-02
-const birthDate = new Date('2003-04-02T00:00:00')
-const age = computed(() => {
-  const now = new Date()
-  let a = now.getFullYear() - birthDate.getFullYear()
-  const m = now.getMonth() - birthDate.getMonth()
-  if (m < 0 || (m === 0 && now.getDate() < birthDate.getDate())) a--
-  return a
+const age = inject('age')
+
+const skillNames = ['n8n','BPMN','RPA','JavaScript','Vue','Python','HTML','Web Development','CSS','SQL','React','Java','Spring Boot','Docker','PostgreSQL','Oracle','Flutter','Render','Dart','TypeScript']
+
+// Each word floats in its own part of the cloud. Generate the paths only once per visit.
+const slots = skillNames.map((_, i) => i)
+const drift = () => Math.random() * 2 - 1
+const skills = skillNames.map(name => {
+  const [slot] = slots.splice(Math.floor(Math.random() * slots.length), 1)
+  const columns = 4
+  const rows = Math.ceil(skillNames.length / columns)
+  return {
+    name,
+    style: {
+      '--x': (slot % columns + .5 + drift() * .16) / columns * 100 + '%',
+      '--y': (Math.floor(slot / columns) + .5 + drift() * .18) / rows * 100 + '%',
+      '--mobile-x': (slot % 2 + .5 + drift() * .045) * 50 + '%',
+      '--mobile-y': (Math.floor(slot / 2) + .5 + drift() * .14) / Math.ceil(skillNames.length / 2) * 100 + '%',
+      '--dx': drift(),
+      '--dy': drift(),
+      '--scale': 2 + Math.random() * 2,
+      animationDuration: 5 + Math.random() * 12 + 's',
+      animationDelay: Math.random() * 5 + 's',
+      color: Math.random() > .5 ? 'var(--accent-label, var(--accent-raw))' : '#e5e7eb'
+    }
+  }
 })
 
-const skills = ref(['JavaScript','Vue','Python','HTML','Web Development','CSS','SQL','React','Java','Spring Boot','Docker','PostgreSQL','Oracle','Flutter','Render','Dart','Typescript'])
+// Constrain the opening zoom of long words to the available space.
+const skillField = ref(null)
+let sizeObserver
+onMounted(() => {
+  const field = skillField.value
+  sizeObserver = new ResizeObserver(() => {
+    const columns = Number(getComputedStyle(field).getPropertyValue('--columns'))
+    const width = field.clientWidth / columns
+    const height = field.clientHeight / Math.ceil(skills.length / columns)
+    for (const word of field.children) {
+      const limit = Math.min(width * .94 / word.offsetWidth, height * 1.15 / word.offsetHeight)
+      word.style.setProperty('--limit', Math.max(1, limit))
+    }
+  })
+  sizeObserver.observe(field)
+})
+onUnmounted(() => sizeObserver?.disconnect())
 
 // Determine language: prefer route name prefix, else localStorage('preferred_lang'), fallback 'en'
 const route = useRoute()
@@ -85,40 +125,23 @@ const lang = computed(() => {
   return 'en'
 })
 
-function generateStyle(){
-  const safeX = Math.random()*70
-  const safeY = Math.random()*28 + 4
-  const z = Math.random()*50 - 25
-  const size = Math.random()*2 + 2
-  const color = Math.random() > 0.5 ? 'var(--accent-raw)' : '#e5e7eb'
-  const dur = Math.random()*12 + 5
-  const delay = Math.random()*5
-  const name = `float-${Math.random().toString(36).slice(2,7)}`
-  const kf = `@keyframes ${name}{
-    0%{ transform: translate3d(${safeX}vw, ${safeY}vh, ${z}px) scale(${size}); opacity:0 }
-    10%{ opacity:1 }
-    25%{ transform: translate3d(${safeX + (Math.random()*5-2.5)}vw, ${safeY + (Math.random()*5-2.5)}vh, ${z + (Math.random()*10-5)}px) }
-    50%{ transform: translate3d(${safeX - (Math.random()*5-2.5)}vw, ${safeY - (Math.random()*5-2.5)}vh, ${z - (Math.random()*10-5)}px) }
-    75%{ transform: translate3d(${safeX + (Math.random()*2.5-1.25)}vw, ${safeY + (Math.random()*2.5-1.25)}vh, ${z + (Math.random()*5-2.5)}px) }
-    100%{ transform: translate3d(${safeX}vw, ${safeY}vh, ${z}px); opacity:0 }
-  }`
-  const styleEl = document.createElement('style')
-  styleEl.textContent = kf
-  document.head.appendChild(styleEl)
-  return { animation: `${name} ${dur}s infinite ease-in-out ${delay}s`, color, opacity:0, zIndex: Math.round(z) }
-}
-
 const eventsDe = [
   {
-    year: 2026,
-    title: 'Bachelor of Science - Wirtschaftsinformatik',
-    description: 'Voraussichtlicher Abschluss an der HTW Berlin. Schwerpunkt auf Datenanalyse und Systemarchitektur.',
+    year: 'Seit 15. Januar 2026',
+    title: 'Biobank Tübingen',
+    description: 'Ich arbeite als Fachinformatiker für Systemintegration an der Biobank Tübingen.',
+    tags: ['Systemintegration']
+  },
+  {
+    year: 'Oktober 2026',
+    title: 'Bachelor of Science in Wirtschaftsinformatik',
+    description: 'Ich habe mein Studium an der HTW Berlin abgeschlossen. Für meine Bachelorarbeit habe ich die Materialbeschaffung in einem kleinen Metallbaubetrieb untersucht und mit n8n teilweise automatisiert.',
     tags: ['Datenanalyse', 'Systemarchitektur', 'Software Engineering', 'Projektarbeit']
   },
   {
-    year: 2025,
-    title: 'Werkstudent netz23',
-    description: 'SolarWinds ARM: Rollen- und Rechtepflege. Nessus-Scans inkl. Auswertung/Reports. Tickets & Doku in Redmine; Abstimmung und Auswertungen über Thunderbird/Office.',
+    year: '2025 bis Oktober 2026',
+    title: 'Werkstudent im Security Consulting bei netz23',
+    description: 'Ich habe Zugriffsrechte in SolarWinds ARM verwaltet, Berichte aus Nessus ausgewertet und die Ergebnisse in Redmine dokumentiert.',
     tags: ['SolarWinds ARM', 'Nessus', 'Redmine', 'Thunderbird', 'Office']
   },
   {
@@ -129,8 +152,8 @@ const eventsDe = [
   },
   {
     year: 2022,
-    title: 'Werksstudent bei Kaufland',
-    description: 'Zwei Jahre als Werksstudent tätig. Erfahrungen in Prozessoptimierung und Kundenbetreuung.',
+    title: 'Werkstudent bei Kaufland',
+    description: 'Zwei Jahre als Werkstudent tätig. Erfahrungen in Prozessoptimierung und Kundenbetreuung.',
     tags: ['Prozessoptimierung', 'Kundenservice', 'Teamarbeit', 'Zuverlässigkeit']
   },
   {
@@ -154,15 +177,21 @@ const eventsDe = [
 ]
 const eventsEn = [
   {
-    year: 2026,
-    title: 'Bachelor of Science – Business Informatics (HTW Berlin)',
-    description: 'Expected Bachelor graduation at the University of Applied Sciences (HTW) Berlin.',
+    year: 'Since 15 January 2026',
+    title: 'Biobank Tübingen',
+    description: 'I work as an IT specialist in systems integration at Biobank Tübingen.',
+    tags: ['Systems integration']
+  },
+  {
+    year: 'October 2026',
+    title: 'Bachelor of Science in Business Informatics',
+    description: 'I graduated from HTW Berlin. For my thesis I analysed how a small metalworking business buys materials and automated parts of the process with n8n.',
     tags: ['Data Analysis', 'Systems Architecture', 'Software Engineering', 'Project Work']
   },
   {
-    year: 2025,
-    title: 'Working student netz23',
-    description: 'SolarWinds ARM access upkeep; Nessus scans plus analysis and reporting. Tickets and docs in Redmine; coordination and summaries via Thunderbird/Office.',
+    year: '2025 to October 2026',
+    title: 'Working student in security consulting at netz23',
+    description: 'I managed access rights in SolarWinds ARM, reviewed Nessus reports and documented my findings in Redmine.',
     tags: ['SolarWinds ARM', 'Nessus', 'Redmine', 'Thunderbird', 'Office']
   },
   {
@@ -199,7 +228,10 @@ const eventsEn = [
 const events = computed(() => lang.value === 'en' ? eventsEn : eventsDe)
 
 onMounted(() => {
-  // Typewriter effect (per language)
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    twRef.value.textContent = 'Cedric Arnhold'
+    return
+  }
   const words = lang.value === 'en'
     ? ['DEVELOPER', 'DESIGNER', 'TECH-FREAK']
     : ['ENTWICKLER', 'DESIGNER', 'TECH-FREAK']
@@ -269,15 +301,43 @@ onMounted(() => {
 const twRef = ref(null)
 </script>
 <style scoped>
-.skills-cloud .skill{ position:absolute; font-weight:700; white-space:nowrap; will-change: transform }
+.skill-field { position:relative; height:40vh; min-height:270px; --columns:4; --range:min(2.5vw, 25px) }
+.skill {
+  position:absolute;
+  left:var(--x);
+  top:var(--y);
+  font-weight:700;
+  white-space:nowrap;
+  opacity:0;
+  animation:float ease-in-out infinite;
+}
+@keyframes float {
+  0% { transform:translate3d(-50%,-50%,0) scale(min(var(--scale), var(--limit, 1))); opacity:0 }
+  10% { opacity:1 }
+  25% { transform:translate3d(calc(-50% + var(--dx) * var(--range)),calc(-50% + var(--dy) * min(1.8vh, 12px)),0) }
+  50% { transform:translate3d(calc(-50% - var(--dy) * var(--range)),calc(-50% - var(--dx) * min(1.8vh, 12px)),0) }
+  75% { transform:translate3d(calc(-50% - var(--dx) * var(--range)),calc(-50% + var(--dy) * min(1vh, 8px)),0) }
+  100% { transform:translate3d(-50%,-50%,0); opacity:0 }
+}
+@media (max-width: 860px) {
+  .skill-field { min-height:400px; --columns:2; --range:1vw }
+  .skill {
+    left:var(--mobile-x);
+    top:var(--mobile-y);
+    font-size:clamp(.75rem, 3.8vw, 1rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skill { animation:none; opacity:1; transform:translate(-50%,-50%) }
+}
 .about-me{ height:auto; border-radius: 9999px; border:1px solid rgba(255,255,255,.2) }
 
 /* Requested .text-2xl adjustments + mobile centering */
-h2.text-2xl { font-size: 1.5rem; line-height: 2rem; padding-top: 2rem; }
-@media (max-width: 640px){ h2.text-2xl { text-align: center; } }
+h1.text-2xl { font-size: 1.5rem; line-height: 2rem; padding-top: 2rem; }
+@media (max-width: 640px){ h1.text-2xl { text-align: center; } }
 
 /* Accent-highlighted inline links (readable and on-brand) */
-.accent-link{ color: var(--accent-raw); }
+.accent-link{ color: var(--accent-label, var(--accent-raw)); }
 
 /* OLD TIMELINE BEHAVIOR, adapted */
 .timeline ul { margin:0; padding:0 }
@@ -291,11 +351,11 @@ h2.text-2xl { font-size: 1.5rem; line-height: 2rem; padding-top: 2rem; }
 .timeline ul li:nth-child(even) > div::before{ right:-15px; border-width:8px 0 8px 16px; border-color: transparent transparent transparent rgba(255,255,255,.08) }
 .timeline ul li.in-view > div{ transform:none; visibility:visible; opacity:1 }
 
-@media (max-width: 900px){
+@media (max-width: 990px){
   .timeline ul li > div{ width:250px }
   .timeline ul li:nth-child(even) > div{ left:-320px }
 }
-@media (max-width: 600px){
+@media (max-width: 720px){
   /* Mobile: left line via ::before, full-width li, single column cards */
   .timeline{ margin-left:0; padding-left:0; z-index:0; overflow-x: hidden }
   .timeline ul{ position: relative }
@@ -306,7 +366,7 @@ h2.text-2xl { font-size: 1.5rem; line-height: 2rem; padding-top: 2rem; }
     position: relative;
     margin-left: 0;
     left: 0;
-    width: calc(100% - 40px); /* full width minus left padding for line */
+    width: 100%;
     max-width: 100%;
     padding:10px;
     transform: translate3d(40px, 0, 0); /* subtle slide-in from right on mobile */
@@ -327,8 +387,8 @@ h2.text-2xl { font-size: 1.5rem; line-height: 2rem; padding-top: 2rem; }
     border-width: 8px 15px 8px 0; /* width tuned so tip stops before the dot */
     border-color: transparent rgba(255,255,255,.08) transparent transparent;
   }
-  .timeline ul li:nth-child(odd) > div{ left:0 }
-  .timeline ul li:nth-child(even) > div{ left:0 }
+  .timeline ul li:nth-child(n) > div{ left:0; transform:translate3d(40px,0,0); visibility:hidden; opacity:0 }
+  .timeline ul li.in-view > div { transform:none; visibility:visible; opacity:1 }
   /* Force both odd/even to use left-pointing arrow on mobile */
   .timeline ul li:nth-child(even) > div::before{
     bottom: 0px;
@@ -337,5 +397,8 @@ h2.text-2xl { font-size: 1.5rem; line-height: 2rem; padding-top: 2rem; }
     border-width: 8px 15px 8px 0;
     border-color: transparent rgba(255,255,255,.08) transparent transparent;
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeline ul li:nth-child(n) > div { visibility:visible; opacity:1; transform:none }
 }
 </style>

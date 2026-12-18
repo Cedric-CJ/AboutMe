@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>SpecialCode</title>
+  <defs>
+    <linearGradient id="tide" gradientUnits="userSpaceOnUse" x1="16" y1="54" x2="40" y2="10">
+      <stop stop-color="#b44a64"/>
+      <stop offset=".46" stop-color="#ff5353"/>
+      <stop offset="1" stop-color="#ff9696"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#091827"/>
+  <path d="M41 52A21.5 21.5 0 1 1 41 12" fill="none" stroke="url(#tide)" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="53" cy="13" r="4.5" fill="#ff5353"/>
+</svg>

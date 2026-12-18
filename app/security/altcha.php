@@ -87,41 +87,15 @@ function altchaEnv($key, $default = null) {
   return $default;
 }
 
-function altchaRandomBytes(int $length): string {
-  if (function_exists('random_bytes')) {
-    return random_bytes($length);
-  }
-  if (function_exists('openssl_random_pseudo_bytes')) {
-    $bytes = openssl_random_pseudo_bytes($length, $strong);
-    if ($bytes !== false && $strong === true) {
-      return $bytes;
-    }
-  }
-  $bytes = '';
-  while (strlen($bytes) < $length) {
-    $bytes .= chr(mt_rand(0, 255));
-  }
-  return substr($bytes, 0, $length);
-}
-
-function altchaRandomInt(int $min, int $max): int {
-  if (function_exists('random_int')) {
-    try {
-      return random_int($min, $max);
-    } catch (Throwable $e) {
-      // fall back to mt_rand
-    }
-  }
-  return mt_rand($min, $max);
-}
+const ALTCHA_LIFETIME = 600;
 
 function generateAltchaChallenge(): array {
   $secret = altchaEnv('ALTCHA_SECRET_KEY');
   if (!$secret) {
     throw new RuntimeException('ALTCHA_SECRET_KEY not set in .env');
   }
-  $salt = bin2hex(altchaRandomBytes(16));
-  $number = altchaRandomInt(0, 99999);
+  $salt = bin2hex(random_bytes(16)) . '?expires=' . (time() + ALTCHA_LIFETIME);
+  $number = random_int(0, 99999);
   // The puzzle must be solvable client-side, so the challenge is a plain hash
   // of salt + number (no secret involved). The secret is only used to sign the
   // payload to prevent tampering.
@@ -159,7 +133,12 @@ function verifyAltcha(string $payload): bool {
       return false;
     }
   }
-  if ($data['algorithm'] !== 'SHA-256') {
+  if ($data['algorithm'] !== 'SHA-256'
+      || !is_string($data['challenge']) || !is_string($data['signature'])
+      || !is_int($data['number']) || $data['number'] < 0 || $data['number'] > 99999
+      || !is_string($data['salt'])
+      || !preg_match('/^[a-f0-9]{32}\?expires=(\d{10})$/D', $data['salt'], $matches)
+      || (int)$matches[1] <= time()) {
     return false;
   }
   // Validate the proof-of-work: recompute the plain hash of salt + number.

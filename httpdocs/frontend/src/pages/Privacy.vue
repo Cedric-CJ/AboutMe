@@ -103,8 +103,8 @@
           <p class="text-white font-semibold">{{ copy.meta.contact.title }}</p>
           <p class="text-sm text-zinc-200 leading-relaxed mt-2">
             Cedric Jon Arnhold<br>
-            Allee der Kosmonauten 202<br>
-            12685 Berlin, Deutschland
+            Yalova Str. 4<br>
+            72108 Rottenburg, {{ lang === 'en' ? 'Germany' : 'Deutschland' }}
           </p>
           <p class="text-sm text-zinc-200 mt-3">
             {{ copy.meta.contact.phone }}
@@ -140,100 +140,88 @@ const lang = computed(() => {
   return 'de'
 })
 
-const emailAddress = computed(() => {
-  try {
-    const host = String(window.location.hostname || '')
-    return host.includes('specialcode.de') ? 'info@specialcode.de' : 'info@spezialcode.de'
-  } catch (e) {
-    return 'info@spezialcode.de'
+const emailAddress = 'info@specialcode.de'
+
+const formattedDate = computed(() => lang.value === 'en' ? '17 December 2026' : '17. Dezember 2026')
+const copy = computed(() => {
+  const t = (de, en) => lang.value === 'en' ? en : de
+  return {
+    hero: {
+      pill: t('Datenschutz', 'Privacy'),
+      title: t('Datenschutzerklärung', 'Privacy notice'),
+      lead: t('Hier erfährst du, welche Daten beim Besuch dieser Website und bei einer Kontaktaufnahme verarbeitet werden.', 'This page explains what happens to your data when you visit this site or contact me.'),
+      tags: [t('Keine Werbung', 'No ads'), t('Kein Tracking', 'No tracking')],
+      media: {
+        title: t('Auf einen Blick', 'At a glance'),
+        desc: t('Die Seite funktioniert ohne Marketingcookies und Analysewerkzeuge.', 'The site works without marketing cookies or analytics.'),
+        list: [t('Lokale Bilder und Videos', 'Local images and videos'), t('Externe Ortsdaten nur auf Wunsch', 'External city data on request'), t('Eigener Spamschutz', 'Local spam protection')]
+      }
+    },
+    infoCards: [
+      { kicker: 'Hosting', title: 'netcup GmbH', body: t('Beim Aufruf verarbeitet mein Hoster in Deutschland die IP-Adresse, Zeitpunkt, angeforderte Seite, Status und Browserkennung. Ich nutze die Protokolle zur Fehleranalyse und zum Schutz vor Missbrauch.', 'My hosting provider in Germany processes your IP address, time, requested page, status and browser identifier. Logs help diagnose errors and prevent abuse.') },
+      { kicker: t('Betrieb', 'Operation'), title: t('Zweck und Dauer', 'Purpose and duration'), body: t('Der sichere Betrieb ist mein berechtigtes Interesse nach Art. 6 Abs. 1 lit. f DSGVO. Zugriffsprotokolle werden nur so lange aufbewahrt, wie sie zur Erkennung von Störungen und Angriffen erforderlich sind. Bei einem konkreten Vorfall können betroffene Einträge bis zur Klärung erforderlich sein.', 'Secure operation is my legitimate interest under Article 6(1)(f) GDPR. Access logs are retained only as long as needed to detect faults and attacks. Specific entries may be needed longer to investigate an incident.') },
+      { kicker: t('Verantwortlicher', 'Controller'), title: 'Cedric Jon Arnhold', body: t('Bei Fragen zur Verarbeitung oder zu deinen Rechten erreichst du mich unter info@specialcode.de. Die vollständige Anschrift steht unten.', 'For privacy questions or requests, email info@specialcode.de. My postal address is below.') }
+    ],
+    sectionsPill: t('Deine Daten', 'Your data'),
+    sectionsTitle: t('Was passiert bei welcher Aktion?', 'What happens when you use the site?'),
+    sectionsLead: t('Du kannst die Inhalte auch ohne Nachricht, gespeicherten Lesestatus oder externe Ortsdaten nutzen.', 'You can browse without contacting me, saving reading history or requesting external city data.'),
+    sections: [
+      {
+        title: t('Kontaktformular und E-Mail', 'Contact form and email'),
+        paragraphs: [
+          t('Im Formular brauche ich Name, E-Mail-Adresse, Betreff und Nachricht, damit ich deine Anfrage zuordnen und beantworten kann. Ohne diese Angaben lässt sich das Formular nicht absenden. Du kannst mir auch direkt schreiben.', 'The form requires your name, email, subject and message so I can identify and answer your enquiry. You can also email me directly.'),
+          t('Mein Mailanbieter verarbeitet die Nachricht für die Zustellung und die Eingangsbestätigung. Bei konkreten Anfragen zu einem möglichen Vertrag mit dir gilt Art. 6 Abs. 1 lit. b DSGVO. Sonstige Anfragen beantworte ich aus berechtigtem Interesse an der Kommunikation nach lit. f. Ich lösche die Korrespondenz nach Abschluss der Anfrage, sobald keine gesetzlichen Aufbewahrungspflichten oder konkreten Rechtsansprüche mehr entgegenstehen.', 'My mail provider handles delivery and confirmation. Article 6(1)(b) GDPR applies to steps you request towards a contract with you. For other correspondence my legitimate interest in responding applies under point (f). I delete messages after the matter is resolved, subject to statutory retention and specific legal claims.')
+        ]
+      },
+      {
+        title: t('Schutz vor Spam', 'Spam prevention'),
+        paragraphs: [
+          t('ALTCHA stellt deinem Browser eine Rechenaufgabe von meinem Server. Beim Absenden prüft der Server die Lösung. Zum Schutz vor Mehrfachversand verarbeitet er für zehn Sekunden eine aus der IP-Adresse gebildete pseudonyme Kennung und für zehn Minuten die Signatur der Aufgabe. Abgelaufene Einträge werden beim nächsten erfolgreichen Eintrag entfernt.', 'ALTCHA provides a computational challenge from my server. On submission the server checks the answer. To prevent duplicate submissions, a pseudonymous identifier derived from the IP address is effective for ten seconds and the challenge signature for ten minutes. Expired records are removed on the next successful write.'),
+          t('Rechtsgrundlage ist mein berechtigtes Interesse am Schutz des Formulars vor Missbrauch nach Art. 6 Abs. 1 lit. f DSGVO. Über einen Vertrag oder eine Anfrage wird nicht automatisch entschieden.', 'Preventing abuse is my legitimate interest under Article 6(1)(f) GDPR. No automated decision is made about your enquiry or a contract.')
+        ]
+      },
+      {
+        title: t('Einstellungen und Entwürfe', 'Settings and drafts'),
+        paragraphs: [
+          t('Die Sprache ergibt sich aus der Seitenadresse. Wenn du eine Akzentfarbe wählst oder saisonale Motive abschaltest, merkt sich dein Browser diese Auswahl im lokalen Speicher. Diese Speicherung dient der ausdrücklich gewählten Funktion (§ 25 Abs. 2 Nr. 2 TDDDG). Mein berechtigtes Interesse ist es, deine Auswahl beim nächsten Besuch anzuwenden (Art. 6 Abs. 1 lit. f DSGVO).', 'Language follows the URL. If you choose a colour or turn off seasonal decorations, local storage retains that choice for the requested function (section 25(2) no. 2 TDDDG). Applying your preference on return is my legitimate interest under Article 6(1)(f) GDPR.'),
+          t('Nur auf Wunsch speichere ich den Lesestatus lokal und deinen Kontaktentwurf beim Schließen des Formulars im aktuellen Tab. Mit deiner Auswahl willigst du nach § 25 Abs. 1 TDDDG und Art. 6 Abs. 1 lit. a DSGVO ein. Du kannst die Auswahl jederzeit für die Zukunft zurücknehmen. Das berührt die Rechtmäßigkeit der bisherigen Verarbeitung nicht.', 'If you opt in, read markers are stored locally and your contact draft is saved in this tab when you close the form. Consent is based on section 25(1) TDDDG and Article 6(1)(a) GDPR. You can withdraw it at any time without affecting earlier lawful processing.'),
+          t('Der Entwurf endet mit dem Absenden oder dem Ende der Tabsitzung. Einstellungen und Lesestatus bleiben bis zur Änderung oder Löschung. Über das Cookiesymbol und „Lokale Daten löschen“ entfernst du die gespeicherten Angaben. Bereits verschickte Nachrichten bleiben davon unberührt.', 'Drafts expire on submission or when the tab session ends. Settings and read markers remain until changed or deleted. Use the cookie icon and “Clear local data” to erase them. This does not delete messages already sent.')
+        ]
+      },
+      {
+        title: t('Städtegalerie und externe Links', 'City gallery and external links'),
+        paragraphs: [
+          t('Die Ortsbilder und Grunddaten liegen auf meinem Server. Erst mit „Externe Ortsdaten und Kurse laden“ fragt dein Browser Wikidata und je nach Währung exchangerate.host und gegebenenfalls Frankfurter ab. Dabei erhalten die Anbieter deine IP-Adresse, technische Anfragedaten und den abgefragten Ort oder die Währung. Es geht um die abgebildete Stadt, nicht um deinen Standort.', 'Photos and basic city information are local. Only “Load external city data and rates” requests Wikidata and, depending on currency, exchangerate.host and possibly Frankfurter. They receive your IP address, technical request data and the requested city or currency. Your own location is not requested.'),
+          t('Mein berechtigtes Interesse nach Art. 6 Abs. 1 lit. f DSGVO ist die Anzeige der angeforderten Zusatzinformationen. Die Daten bleiben in der geöffneten Galerie. Anbieter können Anfragen außerhalb des EWR, insbesondere in den USA, verarbeiten. Für ihre eigene Speicherung gelten die Hinweise der jeweiligen Anbieter. Externe Links öffnen die verlinkte Seite erst beim Anklicken.', 'My legitimate interest under Article 6(1)(f) GDPR is to display the requested details. The results stay in the open gallery. Providers may process requests outside the EEA, including in the US. Their notices describe their own retention. External links open only when clicked.')
+        ],
+        actions: [{label:'Wikimedia',href:'https://foundation.wikimedia.org/wiki/Policy:Privacy_policy'}, {label:'exchangerate.host',href:'https://exchangerate.host/privacy'}, {label:'Frankfurter',href:'https://frankfurter.dev/'}]
+      },
+      {
+        title: t('Auskunft und Widerspruch', 'Access and objection'),
+        paragraphs: [
+          t('Du kannst Auskunft und Berichtigung verlangen. Unter den gesetzlichen Voraussetzungen hast du Anspruch auf Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit. Schreib mir dafür an info@specialcode.de.', 'You can ask for access and correction. Subject to the legal conditions, you can request deletion, restriction and portability. Email info@specialcode.de.'),
+          t('Bei Verarbeitung aufgrund berechtigter Interessen kannst du aus Gründen deiner besonderen Situation jederzeit widersprechen (Art. 21 DSGVO). Dann endet die Verarbeitung, sofern keine zwingenden überwiegenden Gründe oder Gründe zur Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen vorliegen.', 'You may object at any time on grounds relating to your particular situation where processing relies on legitimate interests (Article 21 GDPR). Processing then stops unless compelling overriding grounds or legal claims justify continuing.')
+        ]
+      },
+      {
+        title: t('Beschwerde', 'Complaints'),
+        paragraphs: [t('Du kannst dich bei einer Datenschutzaufsichtsbehörde beschweren, etwa an deinem Wohnort, deinem Arbeitsort oder am Ort eines möglichen Verstoßes. In Baden-Württemberg ist der Landesbeauftragte für den Datenschutz und die Informationsfreiheit eine Anlaufstelle.', 'You may complain to a supervisory authority, including where you live or work or where the alleged infringement took place. In Baden-Württemberg you can contact the state data protection commissioner.')],
+        actions: [{ label: 'LfDI Baden-Württemberg', href: 'https://www.baden-wuerttemberg.datenschutz.de/beschwerde/' }]
+      }
+    ],
+    mediaNote: {
+      title: t('Bilder, Videos und Schriften', 'Images, videos and fonts'),
+      body: t('Die Videos der Deutschlandtour laden beim Öffnen des Beitrags direkt von meinem Server. Die Seite verwendet lokale Grafiken und Systemschriften.', 'Opening the Germany tour loads its videos from my server. Graphics and fonts are local.'),
+      badges: [t('Ohne externe Player', 'No external players')]
+    },
+    meta: {
+      title: t('Kontakt und Quellcode', 'Contact and source code'), desc: t('Fragen zum Datenschutz beantworte ich gern.', 'Get in touch with privacy questions.'),
+      updated: t('Stand', 'Updated'),
+      contact: { title: t('Verantwortlicher', 'Controller'), phone: '+49 1578 5550053' },
+      openSource: { title: 'Open Source', body: t('Hier findest du den Quellcode der Website.', 'View the source code for this site.') }
+    }
   }
 })
-
-const formattedDate = computed(() => lang.value === 'en'
-  ? new Date().toLocaleDateString('en-GB')
-  : new Date().toLocaleDateString('de-DE')
-)
-
-const copy = computed(() => lang.value === 'en'
-  ? {
-      hero: {
-        pill: 'Privacy',
-        title: 'Privacy-first, zero trackers',
-        lead: 'No analytics pixels, no remote fonts, no surprise calls. Hosting and code stay in the EU.',
-        tags: ['No cookies', 'EU hosting', 'Self-hosted assets'],
-        media: {
-          title: 'Data flow',
-          desc: 'Only technical access data at the host.',
-          list: ['No Google Fonts', 'No trackers', 'No third-party APIs']
-        }
-      },
-      infoCards: [
-        { kicker: 'Hosting', title: 'netcup GmbH', body: 'Location: Nuremberg (Germany). Logs: IP, time, request, status, user agent. Retention: usually up to 14 days; longer only for incident response.' },
-        { kicker: 'Legal basis', title: 'Art. 6(1)(f) GDPR', body: 'Legitimate interest in secure, stable operation. For contact emails, Art. 6(1)(b) GDPR (pre-contractual steps) may apply.' },
-        { kicker: 'Data rights', title: 'Your rights', body: 'If data is ever processed, you can request access, rectification, erasure, restriction, portability or objection. Right now no personal data is collected via this site.' }
-      ],
-      sectionsPill: 'Policy',
-      sectionsTitle: 'What this site does',
-      sectionsLead: 'A concise overview of processing, external resources and how to reach out.',
-      sections: [
-        { title: 'Data collection', paragraphs: ['No personal data is collected via forms or analytics on this site. The only data touched is the technical access data logged by the host for security.'] },
-        { title: 'External resources', paragraphs: ['No Google Font API or remote CDNs are called. Libraries are bundled locally.'], list: ['Fonts: system/local', 'Scripts: bundled locally', 'APIs: none from third parties'] },
-        { title: 'Emails', paragraphs: ['If you email me, your message is processed to reply. Legal basis: Art. 6(1)(b) GDPR. I keep correspondence only as long as needed.'] },
-        { title: 'Security', paragraphs: ['TLS 1.3, HSTS and strict CSP on deploy. No iframes or third-party embeds.'] }
-      ],
-      mediaNote: {
-        title: 'Media & assets',
-        body: 'Images and videos are self-hosted; they adapt to screen size. If something fails to load, your blocker might be filtering media.',
-        badges: ['Responsive images', 'Self-hosted video', 'No CDN calls']
-      },
-      meta: {
-        title: 'Contact & open source',
-        desc: 'Questions about privacy or data access? Reach out any time.',
-        updated: 'Last updated:',
-        contact: { title: 'Responsible', phone: 'Tel: +49 1578 5550053' },
-        openSource: { title: 'Source', body: 'Full source code for this site is available.' }
-      }
-    }
-  : {
-      hero: {
-        pill: 'Datenschutz',
-        title: 'Privacy-first, keine Tracker',
-        lead: 'Keine Analytics-Pixel, keine entfernten Fonts, keine Überraschungen. Hosting und Code bleiben in der EU.',
-        tags: ['Keine Cookies', 'EU-Hosting', 'Selbst gehostete Assets'],
-        media: {
-          title: 'Datenfluss',
-          desc: 'Nur technische Zugriffsdaten beim Hoster.',
-          list: ['Keine Google Fonts', 'Keine Tracker', 'Keine Dritt-APIs']
-        }
-      },
-      infoCards: [
-        { kicker: 'Hosting', title: 'netcup GmbH', body: 'Standort: Nürnberg (Deutschland). Logs: IP, Zeit, Request, Status, User Agent. Aufbewahrung: i. d. R. bis 14 Tage; länger nur zur Abwehr von Angriffen.' },
-        { kicker: 'Rechtsgrundlage', title: 'Art. 6 Abs. 1 lit. f DSGVO', body: 'Berechtigtes Interesse an sicherem, stabilem Betrieb. Bei Kontakt-E-Mails gilt Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche Maßnahmen).' },
-        { kicker: 'Ihre Rechte', title: 'Betroffenenrechte', body: 'Bei Datenverarbeitung: Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit oder Widerspruch. Aktuell werden über diese Seite keine personenbezogenen Daten erhoben.' }
-      ],
-      sectionsPill: 'Richtlinie',
-      sectionsTitle: 'Was diese Seite macht',
-      sectionsLead: 'Kurzer Überblick zu Verarbeitung, externen Ressourcen und Kontakt.',
-      sections: [
-        { title: 'Datenerhebung', paragraphs: ['Keine personenbezogenen Daten über Formulare oder Analytics. Es fallen nur technische Zugriffsdaten beim Hoster an (s. oben).'] },
-        { title: 'Externe Ressourcen', paragraphs: ['Keine Google Fonts oder entfernten CDNs. Bibliotheken sind lokal gebündelt.'], list: ['Fonts: System/selbst gehostet', 'Scripts: lokal gebündelt', 'APIs: keine Dritte'] },
-        { title: 'E-Mails', paragraphs: ['Bei E-Mail-Kontakt werden die Angaben zur Beantwortung verarbeitet. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO. Aufbewahrung nur solange erforderlich.'] },
-        { title: 'Sicherheit', paragraphs: ['TLS 1.3, HSTS und strikte CSP beim Deployment. Keine iframes oder Dritt-Embeds.'] }
-      ],
-      mediaNote: {
-        title: 'Medien & Assets',
-        body: 'Bilder und Videos sind selbst gehostet und passen sich der Bildschirmgröße an. Falls etwas nicht lädt, blockiert evtl. ein Filter.',
-        badges: ['Responsive Bilder', 'Self-hosted Video', 'Keine CDN-Calls']
-      },
-      meta: {
-        title: 'Kontakt & Open Source',
-        desc: 'Fragen zum Datenschutz oder zu Auskünften? Melde dich gern.',
-        updated: 'Letzte Aktualisierung:',
-        contact: { title: 'Verantwortlich', phone: 'Tel: +49 1578 5550053' },
-        openSource: { title: 'Quelle', body: 'Der komplette Quellcode der Seite ist offen verfügbar.' }
-      }
-    }
-)
 
 function setSpotlight(e){
   const el = e.currentTarget
@@ -249,7 +237,7 @@ function setSpotlight(e){
 <style scoped>
 .hero-grid{
   display:grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%,260px),1fr));
   gap: 20px;
 }
 .hero-media{
@@ -260,7 +248,7 @@ function setSpotlight(e){
   position:relative;
   width:100%;
   max-width: 360px;
-  aspect-ratio: 4 / 3;
+  min-height: 225px;
   border-radius: 18px;
   overflow:hidden;
   background: linear-gradient(
@@ -272,7 +260,7 @@ function setSpotlight(e){
   box-shadow: 0 16px 50px rgba(0,0,0,.28);
 }
 .media-overlay{
-  position:absolute;
+  position:relative;
   inset:0;
   padding: 18px;
   background: radial-gradient(circle at 20% 20%, rgba(255,255,255,.05), transparent 45%),

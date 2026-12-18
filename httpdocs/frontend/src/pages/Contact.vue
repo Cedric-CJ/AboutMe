@@ -2,8 +2,12 @@
   <div class="contact-root">
     <div class="contact-overlay page-auto-contrast">
       <div class="contact-blur" />
-      <div class="contact-modal glass-card">
+      <div class="contact-modal glass-card" role="dialog" aria-modal="true" :aria-label="lang === 'de' ? 'Kontakt' : 'Contact'">
 
+        <div class="contact-top">
+          <h2 class="text-xl font-semibold">{{ lang === 'de' ? 'Kontakt' : 'Contact' }}</h2>
+          <button type="button" class="ghost-close" :aria-label="lang === 'de' ? 'Schließen' : 'Close'" @click="handleCloseClick">✕</button>
+        </div>
         <div class="mt-5 quick-links" @mousemove="handleMouseMove" @touchmove="handleMouseMove">
           <button class="card" @click="openEmail">
             <div class="card-content">
@@ -63,6 +67,13 @@
           <input v-model="form.subject" type="text" :placeholder="lang==='en' ? 'Subject' : 'Betreff'" class="input" required />
           <textarea v-model="form.message" :placeholder="lang==='en' ? 'Message' : 'Nachricht'" class="input min-h-32" required></textarea>
           
+          <label class="text-sm text-zinc-200 flex items-center gap-2">
+            <input type="checkbox" v-model="rememberDraft" @change="!rememberDraft && clearDraft()">
+            {{ lang === 'de' ? 'Entwurf beim Schließen in diesem Tab behalten' : 'Keep my draft in this tab when I close the form' }}
+          </label>
+          <a class="text-sm underline" :href="lang === 'de' ? '/datenschutz' : '/privacy'" target="_blank" rel="noopener">
+            {{ lang === 'de' ? 'Wie ich deine Nachricht verarbeite' : 'How I handle your message' }}
+          </a>
           <AltchaWidget 
             ref="altchaWidget"
             :api-url="CHALLENGE_URL"
@@ -99,7 +110,7 @@
         service: ''
       }"
       :lang="lang"
-      :company-email="lang === 'en' ? 'info@specialcode.de' : 'info@spezialcode.de'"
+      company-email="info@specialcode.de"
       @close="showBackendPopup = false"
       @email-opened="onEmailFallbackUsed"
     />
@@ -138,29 +149,7 @@ const currentSource = ref('default')
 const DRAFT_KEY = 'contact_last_draft'
 const pendingRestore = ref(null)
 
-const API_URL = (() => {
-  const envUrl = import.meta.env?.VITE_INQUIRY_API
-  if (envUrl && envUrl.trim() !== '') {
-    return envUrl
-  }
-  if (typeof window !== 'undefined') {
-    const origin = window.location.origin ?? ''
-    const knownHosts = [
-      'https://specialcode.de',
-      'https://www.specialcode.de',
-      'https://spezialcode.de',
-      'https://www.spezialcode.de'
-    ]
-    if (knownHosts.includes(origin)) {
-      return `${origin}/api/submit.php`
-    }
-    if (/https?:\/\/(localhost|127\\.0\\.0\\.1)/i.test(origin)) {
-      return 'http://127.0.0.1:8000/api/submit.php'
-    }
-  }
-  return '/api/submit.php'
-})()
-
+const API_URL = import.meta.env.VITE_INQUIRY_API || '/api/submit.php'
 const CHALLENGE_URL = (() => {
   if (API_URL.includes('submit.php')) {
     return API_URL.replace('submit.php', 'challenge.php')
@@ -176,30 +165,24 @@ const CHALLENGE_URL = (() => {
 
 const BACKEND_ACTIVE = import.meta.env?.VITE_BACKEND_ACTIVE === 'true' || false
 
-const lang = computed(() => {
-  try {
-    const pref = localStorage.getItem('preferred_lang')
-    if (pref === 'de' || pref === 'en') return pref
-  } catch (e) {}
-  const n = String(route.name || '')
-  if (n.startsWith('de-')) return 'de'
-  if (n.startsWith('en-')) return 'en'
-  return 'de'
-})
+const lang = computed(() => String(route.name).startsWith('en-') ? 'en' : 'de')
+const rememberDraft = ref(false)
 
 function saveDraft(){
+  if (!rememberDraft.value || !hasContent(form.value)) return clearDraft()
+  if (submitSuccess.value) return
   try {
     const payload = {
       source: currentSource.value || 'default',
       data: { ...form.value }
     }
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(payload))
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(payload))
   } catch (e) {}
 }
 
 function loadDraft(){
   try {
-    const raw = localStorage.getItem(DRAFT_KEY)
+    const raw = sessionStorage.getItem(DRAFT_KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw)
     if (!parsed || typeof parsed !== 'object') return null
@@ -208,7 +191,7 @@ function loadDraft(){
 }
 
 function clearDraft(){
-  try { localStorage.removeItem(DRAFT_KEY) } catch (e) {}
+  try { sessionStorage.removeItem(DRAFT_KEY) } catch (e) {}
 }
 
 function closeOverlay(){
@@ -229,7 +212,7 @@ function closeOverlay(){
 }
 
 function openEmail(){
-  const addr = lang.value === 'en' ? 'info@specialcode.de' : 'info@spezialcode.de'
+  const addr = 'info@specialcode.de'
   window.location.href = `mailto:${addr}`
 }
 
@@ -304,6 +287,8 @@ async function submitInquiry(){
     const data = await res.json()
     
     if (!res.ok) {
+      altchaVerified.value = false
+      altchaWidget.value?.reset()
       if (res.status === 0 || res.status >= 500) {
         showBackendPopup.value = true
         return
@@ -367,6 +352,7 @@ watch(() => props.prefill, (val) => {
   currentSource.value = incomingSource
   const stored = loadDraft()
   const hasDraft = stored?.data && hasContent(stored.data)
+  rememberDraft.value = !!hasDraft
   const sameSource = (stored?.source || 'default') === incomingSource
   if (sameSource && hasDraft){
     form.value = { ...form.value, ...stored.data }
@@ -379,7 +365,6 @@ watch(() => props.prefill, (val) => {
 }, { immediate: true })
 
 function handleCloseClick(){
-  saveDraft()
   closeOverlay()
 }
 
@@ -402,6 +387,7 @@ function onKeydown(e) {
 
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
+  document.querySelector('.contact-modal button')?.focus({ preventScroll: true })
 })
 
 onBeforeUnmount(() => {
@@ -413,7 +399,7 @@ onBeforeUnmount(() => {
 .contact-overlay{
   position: fixed;
   inset: 0;
-  z-index: 220;
+  z-index: 400;
   display: grid;
   align-items: flex-start;
   justify-content: center;
@@ -647,7 +633,7 @@ onBeforeUnmount(() => {
   border-radius: 12px;
   padding: 12px 14px;
   outline:none;
-  font-size: 15px;
+  font-size: 16px;
 }
 .input:focus{
   border-color: rgba(255,255,255,.36);
@@ -745,7 +731,7 @@ onBeforeUnmount(() => {
   }
 }
 .min-h-32{
-  min-height: clamp(160px, 40vh, 320px);
+  min-height: clamp(112px, 19dvh, 240px);
   max-height: 360px;
   overflow: auto;
   scrollbar-width: thin;
@@ -778,7 +764,7 @@ onBeforeUnmount(() => {
   border-radius: 12px;
   padding: 12px 14px;
   outline:none;
-  font-size: 15px;
+  font-size: 16px;
 }
 .input:focus{
   border-color: rgba(255,255,255,.36);
@@ -843,5 +829,12 @@ onBeforeUnmount(() => {
   color:#22c55e;
   font-size:14px;
   margin-top:4px;
+}
+.contact-top { z-index: 4; background: #112536; border-radius: 12px; padding: 4px 8px }
+.ghost-close { min-height: 44px; min-width: 44px }
+@media (max-width: 640px) {
+  .contact-top { top: -16px }
+  .contact-modal { margin-top: 0; max-height: calc(100dvh - 20px) }
+  .quick-links .card { min-height: 48px; padding: 10px }
 }
 </style>

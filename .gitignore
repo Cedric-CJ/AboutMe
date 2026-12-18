@@ -28,6 +28,7 @@ next-env.d.ts
 # Production builds
 /build
 dist/
+dist-ftp/
 dist
 
 # Environment files (comprehensive coverage)

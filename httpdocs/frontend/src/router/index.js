@@ -1,20 +1,22 @@
-import { createRouter, createWebHistory, createWebHashHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
+
+import { updateMetadata } from './metadata'
 
 const routes = [
-  // Unified Home at '/': wrapper decides by preferred language
-  { path: '/', name: 'home', component: () => import('../pages/Home.vue'), meta: { showIntro: true } },
-  { path: '/legal-gate', name: 'legal-gate', component: () => import('../pages/LegalGate.vue') },
+  { path: '/', name: 'de-home', component: () => import('../pages/Home.vue') },
+  { path: '/en', name: 'en-home', component: () => import('../pages/Home.vue') },
+  { path: '/legal-gate', redirect: to => legalPaths.includes(to.query.target) ? to.query.target : '/impressum' },
 
   // German primary paths
   // Use ASCII primary path; keep umlaut as alias to avoid server issues on refresh
   { path: '/uebermich', name: 'de-about', component: () => import('../pages/About.vue'), alias: ['/übermich'] },
-  { path: '/gallerie', name: 'de-gallery', component: () => import('../pages/Gallery.vue'), alias: ['/galerie'] },
-  { path: '/blog/de', name: 'de-blog', component: () => import('../pages/Blog.vue') },
-  // Unified Blog at '/blog': wrapper decides by preferred language
-  { path: '/blog', name: 'blog', component: () => import('../pages/Blog.vue') },
+  { path: '/galerie', name: 'de-gallery', component: () => import('../pages/Gallery.vue'), alias: ['/gallerie'] },
+  { path: '/blog/de', redirect: '/blog' },
+  { path: '/blog', name: 'de-blog', component: () => import('../pages/Blog.vue') },
+  { path: '/bestellpruefung', name: 'de-order', component: () => import('../pages/OrderCheck.vue') },
   { path: '/projekte', name: 'de-projects', component: () => import('../pages/Projects.vue') },
   { path: '/kontakt', name: 'de-contact', component: () => import('../pages/Contact.vue') },
-  { path: '/leistungen', name: 'de-services', component: () => import('../pages/Services.vue') },
+  { path: '/leistungen', redirect: '/' },
   { path: '/impressum', name: 'de-impressum', component: () => import('../pages/Publisher.vue') },
   { path: '/datenschutz', name: 'de-datenschutz', component: () => import('../pages/Privacy.vue') },
 
@@ -22,9 +24,10 @@ const routes = [
   { path: '/aboutme', name: 'en-about', component: () => import('../pages/About.vue') },
   { path: '/gallery', name: 'en-gallery', component: () => import('../pages/Gallery.vue') },
   { path: '/blog/eng', name: 'en-blog', component: () => import('../pages/Blog.vue') },
+  { path: '/order-check', name: 'en-order', component: () => import('../pages/OrderCheck.vue') },
   { path: '/projects', name: 'en-projects', component: () => import('../pages/Projects.vue') },
   { path: '/contact', name: 'en-contact', component: () => import('../pages/Contact.vue') },
-  { path: '/service', name: 'en-services', component: () => import('../pages/Services.vue') },
+  { path: '/service', alias: '/services', redirect: '/en' },
   { path: '/privacy', name: 'en-privacy', component: () => import('../pages/Privacy.vue'), alias: ['/Privacy'] },
   { path: '/publisher', name: 'en-publisher', component: () => import('../pages/Publisher.vue') },
 
@@ -36,32 +39,34 @@ const routes = [
 const router = createRouter({
   // Always use clean history; FTP uses .htaccess fallback and GH Pages uses 404.html
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes
+  routes,
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) return savedPosition
+    if (to.hash && document.getElementById(to.hash.slice(1))) return { el: to.hash, top: 80 }
+    return { top: 0 }
+  }
 })
 
-// Lightweight bot gate for legal pages (session-based) + contact overlay routing
+router.afterEach((to, from, failure) => {
+  if (!failure) updateMetadata(to, router)
+})
+
+// Preserve old bookmarks. Legal information is always directly accessible.
 const legalPaths = ['/impressum', '/datenschutz', '/privacy', '/publisher']
 const contactPaths = ['/contact', '/kontakt']
 router.beforeEach((to, from, next) => {
   try {
     // Turn contact routes into overlay instead of a standalone page
     if (contactPaths.includes(to.path)) {
-      try { window.dispatchEvent(new CustomEvent('open_contact_overlay')) } catch (e) {}
-      // Direct load on /contact: redirect to home while keeping overlay flag
+      const open = () => window.dispatchEvent(new CustomEvent('open_contact_overlay'))
       if (!from || !from.name) {
-        sessionStorage.setItem('contact_overlay_request', '1')
-        return next({ path: '/', replace: true })
+        router.isReady().then(open)
+        return next({ path: to.path === '/contact' ? '/en' : '/', replace: true })
       }
+      open()
       return next(false) // stay on current page, just open overlay
     }
 
-    if (to.name === 'legal-gate') return next()
-    if (legalPaths.includes(to.path)) {
-      const pass = sessionStorage.getItem('legal_pass') === '1'
-      if (!pass) {
-        return next({ path: '/legal-gate', query: { target: to.fullPath } })
-      }
-    }
   } catch (e) {}
   return next()
 })

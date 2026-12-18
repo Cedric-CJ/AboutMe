@@ -2,7 +2,16 @@
   <section class="page-auto-contrast space-y-8 page-bottom-gap projects-page">
     <div class="glass-card p-6 md:p-8 hero-grid">
       <div class="space-y-3">
-        <p class="pill-badge text-xs px-3 py-1">{{ copy.hero.pill }}</p>
+        <div class="season-row">
+          <p class="pill-badge text-xs px-3 py-1">{{ copy.hero.pill }}</p>
+          <svg v-if="season === 'halloween'" class="moon" width="56" height="48" viewBox="0 0 56 48" aria-hidden="true">
+            <path fill="#ffe2a5" d="M29 4a20 20 0 1 0 18 29A21 21 0 0 1 29 4"/>
+            <path fill="#decaff" d="m41 4 2 7 6 2-6 2-2 7-2-7-6-2 6-2zm10 16 1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/>
+          </svg>
+          <span v-if="season === 'easter'" class="chip" role="status">
+            {{ found.size === 3 ? (lang === 'de' ? 'Alle gefunden!' : 'Found them all!') : (lang === 'de' ? 'Ostereier' : 'Easter eggs') }} · {{ found.size }}/3
+          </span>
+        </div>
         <h1 class="text-white text-3xl font-semibold leading-tight">{{ copy.hero.title }}</h1>
         <p class="text-zinc-200 max-w-2xl">{{ copy.hero.lead }}</p>
         <div class="flex flex-wrap gap-2">
@@ -34,8 +43,20 @@
     </div>
 
     <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <article class="spotlight-card p-4 flex flex-col gap-3" @mousemove="setSpotlight">
+        <div class="media-frame h-44 demo-art">
+          <PipeBundle />
+          <div class="media-caption">
+            <h2 class="text-white font-semibold">{{ lang === 'de' ? 'Interaktive Bestellprüfung' : 'Interactive order check' }}</h2>
+            <p class="text-sm text-zinc-200">{{ lang === 'de' ? 'Bachelorarbeit · Testfall 5' : 'Bachelor’s thesis · Test 5' }}</p>
+          </div>
+        </div>
+        <p class="text-sm text-zinc-200 leading-relaxed">{{ lang === 'de' ? 'Sechs Rohre bestellt, sieben bestätigt. Entdeckst du den Fehler auch dann, wenn das Sprachmodell zweimal null ausgibt?' : 'Six pipes ordered, seven confirmed. Can you spot the mistake when the language model returns two zeros?' }}</p>
+        <div class="flex flex-wrap gap-2"><span class="chip">Vue</span><span class="chip">{{ lang === 'de' ? 'Prozessautomatisierung' : 'Process automation' }}</span></div>
+        <RouterLink :to="lang === 'de' ? '/bestellpruefung' : '/order-check'" class="glass-btn px-3 py-2 rounded-md self-start mt-auto">{{ lang === 'de' ? 'Selbst ausprobieren' : 'Try it out' }} →</RouterLink>
+      </article>
       <article
-        v-for="project in rest"
+        v-for="(project,index) in rest"
         :key="project.name"
         class="spotlight-card p-4 flex flex-col gap-3"
         @mousemove="setSpotlight"
@@ -57,6 +78,15 @@
             <p class="text-sm text-zinc-200">{{ project.short }}</p>
           </div>
         </div>
+        <button v-if="season === 'easter' && index % 2 === 0" class="egg" :class="'egg-'+index"
+          :aria-label="(lang === 'de' ? 'Osterei bei ' : 'Easter egg near ') + project.name"
+          :aria-pressed="found.has(index)" @click="found.add(index)">
+          <svg width="26" height="34" viewBox="0 0 26 34" aria-hidden="true">
+            <path d="M13 1C6 1 1 15 1 21a12 12 0 0 0 24 0C25 15 20 1 13 1" fill="currentColor"/>
+            <path v-if="found.has(index)" d="m7 18 4 4 8-9" stroke="#14364a" fill="none" stroke-width="3"/>
+            <path v-else d="m2 16 6 4 5-5 5 5 6-4M5 10q8 4 16 0M3 25q10-4 20 0" stroke="white" fill="none" stroke-width="2.4"/>
+          </svg>
+        </button>
         <p class="text-sm text-zinc-200 leading-relaxed whitespace-pre-line">{{ project.description }}</p>
         <div class="flex flex-wrap gap-2">
           <span
@@ -85,7 +115,11 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
+import PipeBundle from '../components/PipeBundle.vue'
+const season = inject('season')
+const found = ref(new Set())
+watch(season, () => found.value.clear())
 import { RouterLink, useRoute } from 'vue-router'
 
 const route = useRoute()
@@ -100,7 +134,7 @@ const lang = computed(() => {
   return 'de'
 })
 
-const coverPet = new URL('../assets/Pictures/Virtuelles Haustier.png', import.meta.url).href
+const coverPet = new URL('../assets/Pictures/web/virtual-pet.webp', import.meta.url).href
 const coverMetal = new URL('../assets/Pictures/mz24.png', import.meta.url).href
 const uniThumb = (() => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none">
@@ -135,9 +169,9 @@ const uniThumb = (() => {
 </svg>`
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 })()
-const gallery1 = new URL('../assets/Pictures/Gallery/Slide/Tokyostore.jpg', import.meta.url).href
-const gallery2 = new URL('../assets/Pictures/Gallery/Box/Ribe.jpg', import.meta.url).href
-const gallery3 = new URL('../assets/Pictures/Gallery/Slide/Schloss_Fürstlich_Drehna.jpg', import.meta.url).href
+const gallery1 = new URL('../assets/Pictures/web/thumb/Tokyostore.webp', import.meta.url).href
+const gallery2 = new URL('../assets/Pictures/web/thumb/Ribe.webp', import.meta.url).href
+const gallery3 = new URL('../assets/Pictures/web/thumb/Schloss_Fürstlich_Drehna.webp', import.meta.url).href
 
 const projectsList = computed(() => lang.value === 'en'
   ? [
@@ -177,7 +211,7 @@ const projectsList = computed(() => lang.value === 'en'
         github: '',
         technologies: ['RPA', 'Process design', 'Automation', 'Canvas'],
         short: 'University project',
-        description: 'Documented service processes, Business Model Canvas, and bot tasks; produced project plan and presentations for automations.',
+        description: 'For BitGames we designed bot tasks to handle support emails, check web forms and transfer data to Excel.',
         mediaType: 'icon',
         icon: 'rpa'
       },
@@ -239,7 +273,7 @@ const projectsList = computed(() => lang.value === 'en'
         github: '',
         technologies: ['RPA', 'Prozessdesign', 'Automation', 'Canvas'],
         short: 'Uniprojekt',
-        description: 'Service-Prozesse dokumentiert, Business Model Canvas und Bot-Aufgaben ausgearbeitet; Projektplan und Präsentationen zu den Automatisierungen erstellt.',
+        description: 'Für BitGames haben wir beschrieben, wie ein Bot Anfragen aus dem Postfach bearbeitet, Angaben aus Webformularen prüft und die Daten in Excel übernimmt.',
         mediaType: 'icon',
         icon: 'rpa'
       },
@@ -277,16 +311,16 @@ const galleryPreview = computed(() => [
 
 const links = computed(() => lang.value === 'en'
   ? { gallery: '/gallery', contact: '/contact' }
-  : { gallery: '/gallerie', contact: '/kontakt' }
+  : { gallery: '/galerie', contact: '/kontakt' }
 )
 
 const copy = computed(() => lang.value === 'en'
   ? {
       hero: {
         pill: 'Projects',
-        title: 'Projects & uni case studies',
-        lead: 'Client work plus university builds: concise summaries, stacks, and how to reach me.',
-        tags: ['Responsive media', 'Repos or on request', 'Self-hosted assets'],
+        title: 'Projects and case studies',
+        lead: 'I build workflows across applications, from a proof of concept in n8n to early RPA implementations. You’ll also find my websites and university projects here.',
+        tags: ['Process automation', 'RPA', 'Web development'],
         ctaGallery: 'Open gallery',
         ctaContact: 'Start a project',
         onRequest: 'Info on request',
@@ -300,9 +334,9 @@ const copy = computed(() => lang.value === 'en'
   : {
       hero: {
         pill: 'Projekte',
-        title: 'Projekte & Uni-Cases',
-        lead: 'Kundenarbeit plus Hochschulprojekte: kurze Zusammenfassungen, Tech-Stack und direkter Draht zu mir.',
-        tags: ['Responsive Medien', 'Repos oder auf Anfrage', 'Selbst gehostete Assets'],
+        title: 'Projekte und Fallstudien',
+        lead: 'Ich verbinde Programme zu einem durchgängigen Ablauf, vom Proof of Concept mit n8n bis zu ersten Umsetzungen mit RPA. Hier zeige ich auch meine Websites und Studienprojekte.',
+        tags: ['Prozessautomatisierung', 'RPA', 'Webentwicklung'],
         ctaGallery: 'Galerie öffnen',
         ctaContact: 'Projekt starten',
         onRequest: 'Infos auf Anfrage',
@@ -362,7 +396,7 @@ function requestInfo(project){
 <style scoped>
 .hero-grid{
   display:grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 20px;
 }
 .projects-page .glass-card,
@@ -440,4 +474,14 @@ function requestInfo(project){
 .media-thumb{
   aspect-ratio: 4 / 3;
 }
+.season-row { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap }
+.moon { filter:drop-shadow(0 0 10px #ffc14b55) }
+.demo-art { background:radial-gradient(ellipse at 60% 20%,rgba(var(--accent-rgb),.22),transparent 80%),#0a1a2a }
+.demo-art svg { width:145px; margin:10px auto 0; filter:drop-shadow(0 7px 8px #0006) }
+.spotlight-card .egg { position:absolute; top:1.2rem; right:1.2rem; width:46px; height:46px; display:grid; place-items:center; color:#cc92f8; transform:rotate(21deg); filter:drop-shadow(0 3px 4px #17243888) }
+.egg.egg-2 { left:1.2rem; top:3rem; color:#ffa950; transform:rotate(-18deg) }
+.egg.egg-4 { top:4rem; color:#fa84b4 }
+.egg[aria-pressed=true] { color:#80edb9; transform:none }
+.egg:is(:hover,:focus-visible) { outline:2px dashed white; border-radius:50% }
+@media (prefers-reduced-motion:no-preference) { .egg { transition:transform .25s } }
 </style>

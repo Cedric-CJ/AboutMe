@@ -1,112 +1,35 @@
 <?php
 declare(strict_types=1);
-session_start();
-header('Content-Type: application/json; charset=utf-8');
-mb_internal_encoding('UTF-8');
+require __DIR__ . '/bootstrap.php';
+require_once $APP_DIR . '/security/submissions.php';
 
-// 1) CORS (erlaube NUR deine Domains)
-header('Vary: Origin');
-if (isset($_SERVER['HTTP_ORIGIN'])) {
-  $allowed = [
-    'https://specialcode.de',
-    'https://www.specialcode.de',
-    'https://spezialcode.de',
-    'https://www.spezialcode.de',
-    'http://localhost:5173',   // Vite Dev Server
-    'http://127.0.0.1:5173',   // Vite Dev Server (alternative)
-    'https://cedric-cj.github.io/AboutMe'    //GitHub Pages
-  ];
-  if (in_array($_SERVER['HTTP_ORIGIN'], $allowed, true)) {
-    header('Access-Control-Allow-Origin: ' . $_SERVER['HTTP_ORIGIN']);
-    header('Access-Control-Allow-Credentials: true');
-    header('Access-Control-Allow-Methods: POST, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type, X-Requested-With, X-ALTCHA-Spam-Filter');
-    header('Access-Control-Max-Age: 86400');
-  }
-}
-
-// 2) Preflight Request (OPTIONS)
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-  http_response_code(204);
-  exit();
-}
-
-// 3) Nur POST erlauben
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-  http_response_code(405);
   header('Allow: POST');
-  exit(json_encode(['ok' => false, 'error' => 'Method not allowed']));
+  apiError(405, 'Method not allowed');
 }
-
-// 4) Rate-Limiting (IP-basiert; einfach)
-$ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
-$key = 'last_submit_' . $ip;
-if (!empty($_SESSION[$key]) && time() - $_SESSION[$key] < 10) {
-  http_response_code(429);
-  exit(json_encode(['ok' => false, 'error' => 'Bitte kurz warten und erneut senden.']))
-;
+$contentType = strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0]));
+if ($contentType !== 'application/json') {
+  apiError(415, 'Expected application/json');
 }
-$_SESSION[$key] = time();
-
-// 5) JSON-Input parsen
-$rawInput = file_get_contents('php://input');
-$input = json_decode($rawInput, true);
-if (!is_array($input)) {
-  http_response_code(400);
-  exit(json_encode(['ok' => false, 'error' => 'Invalid JSON']));
+$rawInput = file_get_contents('php://input', false, null, 0, 32769);
+if ($rawInput === false || strlen($rawInput) > 32768) {
+  apiError(413, 'Request too large');
 }
+$input = json_decode($rawInput, true, 8);
+if (!is_array($input)) apiError(400, 'Invalid JSON');
+if (!empty($input['company'])) exit(json_encode(['ok' => true]));
 
-// 6) CSRF (optional - kann aus JSON kommen oder über Session)
-// Da Frontend ALTCHA verwendet, ist CSRF weniger kritisch, aber kann aktiviert werden
-// if (empty($input['csrf']) || empty($_SESSION['csrf']) || !hash_equals($_SESSION['csrf'], $input['csrf'])) {
-//   http_response_code(403);
-//   exit(json_encode(['ok' => false, 'error' => 'Sicherheitsprüfung fehlgeschlagen']))
-;
-// }
-
-// 7) Honeypot (Bots füllen meist das "company"-Feld)
-if (!empty($input['company'])) {
-  // stiller Abbruch (kein Erfolg signalisieren)
-  http_response_code(200);
-  exit(json_encode(['ok' => true]));
-}
-
-// 8) ALTCHA Verifizierung
-if (empty($input['altcha'])) {
-  http_response_code(422);
-  exit(json_encode(['ok' => false, 'error' => 'ALTCHA verification missing']));
-}
-
-// ALTCHA Payload validieren (robuster Pfad: httpdocs/app oder account-root/app)
-$APP_DIR = null;
-$candidates = array_filter([
-  __DIR__ . '/../app',
-  __DIR__ . '/../../app',
-  isset($_SERVER['DOCUMENT_ROOT']) ? rtrim($_SERVER['DOCUMENT_ROOT'], '/\\') . '/app' : null,
-  isset($_SERVER['DOCUMENT_ROOT']) ? dirname(rtrim($_SERVER['DOCUMENT_ROOT'], '/\\')) . '/app' : null,
-]);
-foreach ($candidates as $c) {
-  $resolved = @realpath($c);
-  if ($resolved !== false && @is_dir($resolved)) {
-    $APP_DIR = $resolved;
-    break;
+$limits = ['name' => 120, 'email' => 254, 'subject' => 200, 'phone' => 50,
+           'message' => 6000, 'source' => 32, 'service_id' => 80, 'altcha' => 4096];
+foreach ($limits as $field => $limit) {
+  $value = $input[$field] ?? '';
+  if (!is_string($value) || mb_strlen($value) > $limit ||
+      ($field !== 'message' && preg_match('/[\x00-\x1f\x7f]/', $value))) {
+    apiError(422, 'Invalid field: ' . $field);
   }
 }
-header('X-Debug-App-Dir: ' . (string)$APP_DIR);
-if ($APP_DIR === null) {
-  http_response_code(500);
-  exit(json_encode(['ok' => false, 'error' => 'App directory not found']));
-}
-// ALTCHA Payload validieren
-$altchaFile = $APP_DIR . '/security/altcha.php';
-if (!@is_file($altchaFile)) {
-  http_response_code(500);
-  exit(json_encode(['ok' => false, 'error' => 'ALTCHA library not found']));
-}
-require_once $altchaFile;
-if (!verifyAltcha($input['altcha'])) {
-  http_response_code(422);
-  exit(json_encode(['ok' => false, 'error' => 'ALTCHA verification failed']));
+if (!verifyAltcha($input['altcha'] ?? '')) {
+  apiError(422, 'ALTCHA verification failed');
 }
 
 // 9) Eingaben validieren
@@ -128,12 +51,11 @@ if ($errors) {
   exit(json_encode(['ok' => false, 'errors' => $errors]));
 }
 
-// 10) Mailversand via PHPMailer
-$autoload = $APP_DIR . '/vendor/autoload.php';
-if (!@is_file($autoload)) {
-  http_response_code(500);
-  exit(json_encode(['ok' => false, 'error' => 'Mailer library not found']));
+$proof = json_decode(base64_decode($input['altcha'], true), true);
+if (!reserveSubmission($_SERVER['REMOTE_ADDR'] ?? '', $proof['signature'])) {
+  apiError(429, 'Bitte kurz warten und die Verifizierung wiederholen.');
 }
+$autoload = $APP_DIR . '/vendor/autoload.php';
 require $autoload;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
@@ -218,12 +140,9 @@ function env($key, $default = null) {
   return array_key_exists($key, $vars) ? $vars[$key] : $default;
 }
 
-// Domain erkennen: spezialcode.de => de, specialcode.de => en
+// Specialcode.de uses the existing _EN mail configuration for both languages.
 function detectDomainLang(): string {
-  $host = $_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_HOST'] ?? '');
-  if (stripos($host, 'spezialcode.de') !== false) return 'de';
-  if (stripos($host, 'specialcode.de') !== false) return 'en';
-  return 'de'; // Fallback
+  return 'en';
 }
 
 // Hole ENV mit Sprachsuffix, z. B. SMTP_HOST_DE oder SMTP_HOST_EN, fallback optional
@@ -286,12 +205,12 @@ try {
   // but the logical "sender" for the header is the user via Reply-To.
   $m->Sender = $fromE;
   $m->addAddress($toYou, $fromN);
-  // Hidden backup copy so new requests are not missed on mobile
-  $m->addBCC('cedric.jon.arnhold@gmail.com', 'Cedric Arnhold (Backup)');
+  $backup = env('MAIL_BACKUP_BCC');
+  if ($backup && filter_var($backup, FILTER_VALIDATE_EMAIL)) $m->addBCC($backup);
   $m->addReplyTo($email, $name);
   
   $emailSubject = 'Neue Anfrage über das Kontaktformular';
-  if ($source === 'service' && $service_id) {
+  if ($source === 'services' && $service_id) {
     $emailSubject = 'Neue Service-Anfrage: ' . $service_id;
   }
   
@@ -341,21 +260,20 @@ try {
   };
   $msgLang = $detectMessageLang($message, $lang);
 
-  $host = $_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_HOST'] ?? '');
-  $brandDomain = stripos($host, 'spezialcode') !== false ? 'spezialcode.de' : 'specialcode.de';
+  $brandDomain = 'specialcode.de';
 
   if ($msgLang === 'en') {
     $m2->Subject = 'Inquiry received - ' . $brandDomain;
-    $confirmationText  = "Hello $name,\n\n";
+    $confirmationText  = "Hello,\n\n";
     $confirmationText .= "I've received your message. I usually reply within the next 7 business days.\n\n";
     $confirmationText .= "Best regards\nCedric Arnhold\nSpecialcode\n\n";
-    $confirmationText .= "Your message:\n$message\n\n";
+
   } else {
     $m2->Subject = 'Anfrage erhalten - ' . $brandDomain;
-    $confirmationText  = "Hallo $name,\n\n";
+    $confirmationText  = "Hallo,\n\n";
     $confirmationText .= "deine Nachricht ist bei mir eingegangen. Ich melde mich in der Regel innerhalb der nächsten 7 Werktage bei dir.\n\n";
-    $confirmationText .= "Viele Grüße\nCedric Arnhold\nSpezialcode\n\n";
-    $confirmationText .= "Deine Nachricht:\n$message\n\n";
+    $confirmationText .= "Viele Grüße\nCedric Arnhold\nSpecialcode\n\n";
+
   }
 
   $m2->Body = $confirmationText;
@@ -365,25 +283,11 @@ try {
   echo json_encode(['ok' => true, 'message' => 'Anfrage erfolgreich gesendet']);
   
 } catch (Throwable $e) {
-  // Log nur Metadaten; KEINE Inhalte
-  $logPath = ($APP_DIR ?: (__DIR__ . '/../app')) . '/logs/mail.log';
-  $logDir = dirname($logPath);
-  if (!is_dir($logDir)) @mkdir($logDir, 0750, true);
-  @error_log('[mail_error] ' . date('c') . ' ip=' . $ip . ' msg=' . $e->getMessage() . "\n", 3, $logPath);
-
+  error_log('Contact mail failed: ' . get_class($e));
   $status = ($e instanceof RuntimeException) ? 503 : 500;
   http_response_code($status);
   $publicError = $status === 503
     ? 'Service derzeit nicht verfügbar. Bitte versuchen Sie es später erneut.'
     : 'Versand fehlgeschlagen. Bitte versuchen Sie es später erneut.';
-  // Return detailed error only when debug=1 is provided (never include secrets)
-  $response = ['ok' => false, 'error' => $publicError];
-  if (isset($_GET['debug']) && $_GET['debug'] === '1') {
-    $response['debug'] = [
-      'message' => $e->getMessage(),
-      'file' => $e->getFile(),
-      'line' => $e->getLine()
-    ];
-  }
-  echo json_encode($response);
+  apiError($status, $publicError);
 }
