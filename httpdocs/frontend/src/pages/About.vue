@@ -65,6 +65,7 @@
 <script setup>
 import { inject, ref, onMounted, onUnmounted, computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import { scatterSkills } from '../skillCloud.js'
 
 const age = inject('age')
 
@@ -72,18 +73,16 @@ const skillNames = ['n8n','BPMN','RPA','JavaScript','Vue','Python','HTML','Web D
 
 // Each word floats in its own part of the cloud. Generate the paths only once per visit.
 const slots = skillNames.map((_, i) => i)
+const columns = 4
 const drift = () => Math.random() * 2 - 1
 const skills = skillNames.map(name => {
   const [slot] = slots.splice(Math.floor(Math.random() * slots.length), 1)
-  const columns = 4
   const rows = Math.ceil(skillNames.length / columns)
   return {
     name,
     style: {
       '--x': (slot % columns + .5 + drift() * .16) / columns * 100 + '%',
       '--y': (Math.floor(slot / columns) + .5 + drift() * .18) / rows * 100 + '%',
-      '--mobile-x': (slot % 2 + .5 + drift() * .045) * 50 + '%',
-      '--mobile-y': (Math.floor(slot / 2) + .5 + drift() * .14) / Math.ceil(skillNames.length / 2) * 100 + '%',
       '--dx': drift(),
       '--dy': drift(),
       '--scale': 2 + Math.random() * 2,
@@ -94,13 +93,28 @@ const skills = skillNames.map(name => {
   }
 })
 
-// Constrain the opening zoom of long words to the available space.
 const skillField = ref(null)
 let sizeObserver
 onMounted(() => {
   const field = skillField.value
+  let mobileWidth = 0
   sizeObserver = new ResizeObserver(() => {
-    const columns = Number(getComputedStyle(field).getPropertyValue('--columns'))
+    if (!field.clientWidth) return
+    if (getComputedStyle(field).getPropertyValue('--scatter').trim() === '1') {
+      if (mobileWidth === field.clientWidth) return
+      mobileWidth = field.clientWidth
+      const words = Array.from(field.children)
+      const sizes = words.map(word => ({ width: word.offsetWidth, height: word.offsetHeight }))
+      const { boxes, height } = scatterSkills(sizes, mobileWidth)
+      field.style.setProperty('--mobile-height', height + 'px')
+      words.forEach((word, i) => {
+        word.style.setProperty('--mobile-x', boxes[i].x + 'px')
+        word.style.setProperty('--mobile-y', boxes[i].y + 'px')
+        word.style.setProperty('--limit', boxes[i].scale)
+      })
+      return
+    }
+    mobileWidth = 0
     const width = field.clientWidth / columns
     const height = field.clientHeight / Math.ceil(skills.length / columns)
     for (const word of field.children) {
@@ -291,34 +305,41 @@ onMounted(() => {
 const twRef = ref(null)
 </script>
 <style scoped>
-.skill-field { position:relative; height:40vh; min-height:270px; --columns:4; --range:min(2.5vw, 25px) }
+.skill-field { position:relative; height:40vh; min-height:270px; --range:min(2.5vw, 25px); --rise:min(1.8vh, 12px) }
 .skill {
   position:absolute;
   left:var(--x);
   top:var(--y);
   font-weight:700;
   white-space:nowrap;
+  transform:translate(-50%,-50%);
   opacity:0;
   animation:float ease-in-out infinite;
 }
 @keyframes float {
   0% { transform:translate3d(-50%,-50%,0) scale(min(var(--scale), var(--limit, 1))); opacity:0 }
   10% { opacity:1 }
-  25% { transform:translate3d(calc(-50% + var(--dx) * var(--range)),calc(-50% + var(--dy) * min(1.8vh, 12px)),0) }
-  50% { transform:translate3d(calc(-50% - var(--dy) * var(--range)),calc(-50% - var(--dx) * min(1.8vh, 12px)),0) }
-  75% { transform:translate3d(calc(-50% - var(--dx) * var(--range)),calc(-50% + var(--dy) * min(1vh, 8px)),0) }
+  25% { transform:translate3d(calc(-50% + var(--dx) * var(--range)),calc(-50% + var(--dy) * var(--rise)),0) }
+  50% { transform:translate3d(calc(-50% - var(--dy) * var(--range)),calc(-50% - var(--dx) * var(--rise)),0) }
+  75% { transform:translate3d(calc(-50% - var(--dx) * var(--range)),calc(-50% + var(--dy) * min(1vh, 8px, var(--rise))),0) }
   100% { transform:translate3d(-50%,-50%,0); opacity:0 }
 }
 @media (max-width: 860px) {
-  .skill-field { min-height:400px; --columns:2; --range:1vw }
+  .skill-field { --scatter:1; height:var(--mobile-height, 400px); --range:4px; --rise:4px }
   .skill {
     left:var(--mobile-x);
     top:var(--mobile-y);
+    width:max-content;
+    max-width:calc(100% - 12px);
+    white-space:normal;
+    overflow-wrap:anywhere;
+    text-align:center;
+    line-height:1.15;
     font-size:clamp(.75rem, 3.8vw, 1rem);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .skill { animation:none; opacity:1; transform:translate(-50%,-50%) }
+  .skill { animation:none; opacity:1 }
 }
 .about-me{ height:auto; border-radius: 9999px; border:1px solid rgba(255,255,255,.2) }
 
