@@ -130,7 +130,7 @@ jobs:
       - name: Verify permanent redirects from spezialcode.de without modifying either site
         run: |
           for domain in spezialcode.de www.spezialcode.de; do
-            for path in / "/datenschutz?deploy=$GITHUB_RUN_ID"; do
+            for path in / "/datenschutz?deploy=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"; do
               result=$(curl -sS --max-time 20 --retry 2 -o /dev/null \
                 -w '%{http_code} %{redirect_url}' "https://$domain$path")
               if [[ "$result" != "301 https://specialcode.de$path" ]]; then
@@ -163,7 +163,7 @@ jobs:
           curl -fsS --max-time 30 --retry 2 --ssl-reqd --user "$FTP_USER:$FTP_PASS" \
             "ftp://$FTP_HOST/${FTP_DIR}index.html" -o "$RUNNER_TEMP/ftp.html"
           status=$(curl -fsS --max-time 20 --retry 2 -o "$RUNNER_TEMP/live.html" \
-            -w '%{http_code}' "https://specialcode.de/?before=$GITHUB_RUN_ID")
+            -w '%{http_code}' "https://specialcode.de/?before=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT")
           if [[ "$status" != 200 ]] || ! cmp -s "$RUNNER_TEMP/ftp.html" "$RUNNER_TEMP/live.html"; then
             echo "::error::FTPS index.html differs from specialcode.de. Check the FTP account and document root. Upload stopped."
             exit 1
@@ -192,23 +192,38 @@ jobs:
             **/logs/**
             app/secure-config/**
 
-      - name: Verify the published HTML and JavaScript against the build
+  verify_specialcode:
+    needs: ftp_specialcode
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download webroot artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: webroot-dist
+          path: ./webroot
+
+      - name: Verify the URLs visitors use against the build
         run: |
           asset=$(grep -oE '/assets/index-[a-zA-Z0-9_-]+\.js' webroot/index.html)
           for path in / "$asset"; do
             file="webroot$path"
             if [[ "$path" == / ]]; then file=webroot/index.html; fi
             for attempt in 1 2 3 4 5; do
-              if status=$(curl -fsS --max-time 20 -o "$RUNNER_TEMP/published" \
-                -w '%{http_code}' "https://specialcode.de$path?deploy=$GITHUB_RUN_ID-$attempt") \
-                && [[ "$status" == 200 ]] && cmp -s "$file" "$RUNNER_TEMP/published"; then
+              if ! status=$(curl -fsS --max-time 20 -o "$RUNNER_TEMP/published" \
+                -w '%{http_code}' "https://specialcode.de$path"); then
+                reason="HTTPS request failed"
+              elif [[ "$status" != 200 ]]; then
+                reason="unexpected HTTP status $status"
+              elif ! cmp -s "$file" "$RUNNER_TEMP/published"; then
+                reason="content differs from the build. Check the nginx cache and document root"
+              else
                 echo "Verified https://specialcode.de$path"
                 break
               fi
               if [[ "$attempt" == 5 ]]; then
-                echo "::error::specialcode.de$path does not match the deployed build. Check the document root and server cache."
+                echo "::error::specialcode.de$path - $reason"
                 exit 1
               fi
-              sleep 5
+              sleep 10
             done
           done
