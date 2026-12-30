@@ -42,7 +42,7 @@
 </template>
 <script setup>
 import { RouterLink, useRoute } from 'vue-router'
-import { inject, computed, ref, onMounted, onBeforeUnmount } from 'vue'
+import { inject, computed } from 'vue'
 
 const route = useRoute()
 const season = inject('season')
@@ -53,23 +53,10 @@ const bulbs = [
   { x: 191, y: 8, tilt: -12, color: '#ffe49b' }
 ]
 
-// force recompute when preferred_lang changes
-const __langTick = ref(0)
-
-const currentLang = computed(() => {
-  void __langTick.value
-  const n = String(route.name || '')
-  if (n.startsWith('de-')) return 'de'
-  if (n.startsWith('en-')) return 'en'
-  try {
-    const pref = localStorage.getItem('preferred_lang')
-    if (pref === 'de' || pref === 'en') return pref
-  } catch (e) {}
-  return 'de'
-})
+const currentLang = computed(() => String(route.name).startsWith('en-') ? 'en' : 'de')
 
 const labels = computed(() => currentLang.value === 'en' ? ({
-  publisher: 'Publisher',
+  publisher: 'Legal notice',
   privacy: 'Privacy'
 }) : ({
   publisher: 'Impressum',
@@ -84,15 +71,6 @@ const links = computed(() => currentLang.value === 'en' ? ({
   privacy: '/datenschutz'
 }))
 
-// React to preferred_lang changes without reload
-let onLangChanged
-onMounted(() => {
-  onLangChanged = () => { __langTick.value++ }
-  window.addEventListener('preferred_lang_changed', onLangChanged)
-})
-onBeforeUnmount(() => {
-  if (onLangChanged) window.removeEventListener('preferred_lang_changed', onLangChanged)
-})
 </script>
 
 <style scoped>

@@ -70,7 +70,7 @@
             class="media-content"
           />
           <div v-else class="media-icon">
-            <img :src="iconMap[project.icon]" :alt="`${project.name} icon`" />
+            <img :src="iconMap[project.icon]" alt="" />
           </div>
           <div class="media-gradient" v-if="project.mediaType !== 'icon'"></div>
           <div class="media-caption">
@@ -123,56 +123,10 @@ watch(season, () => found.value.clear())
 import { RouterLink, useRoute } from 'vue-router'
 
 const route = useRoute()
-const lang = computed(() => {
-  const n = String(route.name || '')
-  if (n.startsWith('de-')) return 'de'
-  if (n.startsWith('en-')) return 'en'
-  try {
-    const pref = localStorage.getItem('preferred_lang')
-    if (pref === 'de' || pref === 'en') return pref
-  } catch (e) {}
-  return 'de'
-})
+const lang = computed(() => String(route.name).startsWith('en-') ? 'en' : 'de')
 
 const coverPet = new URL('../assets/Pictures/web/virtual-pet.webp', import.meta.url).href
 const coverMetal = new URL('../assets/Pictures/mz24.png', import.meta.url).href
-const uniThumb = (() => {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" fill="none">
-  <defs>
-    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="50%" stop-color="#132a45"/>
-      <stop offset="100%" stop-color="#0b1222"/>
-    </linearGradient>
-    <radialGradient id="g2" cx="25%" cy="25%" r="60%">
-      <stop offset="0%" stop-color="#4fd1c5" stop-opacity="0.65"/>
-      <stop offset="100%" stop-color="#4fd1c5" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="g3" cx="75%" cy="35%" r="55%">
-      <stop offset="0%" stop-color="#f472b6" stop-opacity="0.5"/>
-      <stop offset="100%" stop-color="#f472b6" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="640" height="360" fill="url(#g1)"/>
-  <rect width="640" height="360" fill="url(#g2)"/>
-  <rect width="640" height="360" fill="url(#g3)"/>
-  <g stroke="#6ee7ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.75">
-    <rect x="120" y="90" width="400" height="200" rx="18" fill="none"/>
-    <path d="M180 150h280M180 190h220M180 230h160"/>
-    <circle cx="200" cy="150" r="6" fill="#6ee7ff"/>
-    <circle cx="240" cy="190" r="6" fill="#6ee7ff"/>
-    <circle cx="280" cy="230" r="6" fill="#6ee7ff"/>
-  </g>
-  <text x="50%" y="60%" text-anchor="middle" fill="#e0f2fe" font-family="Segoe UI, Arial" font-size="26" font-weight="700" opacity="0.9">
-    University project
-  </text>
-</svg>`
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`
-})()
-const gallery1 = new URL('../assets/Pictures/web/thumb/Tokyostore.webp', import.meta.url).href
-const gallery2 = new URL('../assets/Pictures/web/thumb/Ribe.webp', import.meta.url).href
-const gallery3 = new URL('../assets/Pictures/web/thumb/Schloss_Fürstlich_Drehna.webp', import.meta.url).href
-
 const projectsList = computed(() => lang.value === 'en'
   ? [
       {
@@ -181,17 +135,17 @@ const projectsList = computed(() => lang.value === 'en'
         github: 'https://github.com/Cedric-CJ/virtual-pet',
         technologies: ['Vue','TypeScript','SQL','Docker','REST'],
         short: 'University project',
-        description: 'Accounts, two pets, caring/playing loops and a high score. UI designed for quick feedback and playful states.',
+        description: 'Choose a pet, feed it and play for a high score.',
         mediaType: 'image',
         media: coverPet
       },
       {
-        name: 'Metal Master Website',
+        name: 'Metalworking website',
         link: 'https://mz24.net/',
         github: 'https://github.com/Cedric-CJ/MZ24',
         technologies: ['HTML','CSS','JavaScript','Vue'],
         short: 'Relaunch & gallery',
-        description: 'Responsive relaunch with dynamic gallery, before/after slider, and refreshed privacy/imprint pages.',
+        description: 'I redesigned the site for phones and desktops, added a gallery with a before-and-after slider and updated the privacy and legal notices.',
         mediaType: 'image',
         media: coverMetal
       },
@@ -199,14 +153,14 @@ const projectsList = computed(() => lang.value === 'en'
         name: 'Transformation Project (Student Consulting)',
         link: '',
         github: '',
-        technologies: ['Consulting', 'Project Mgmt', 'Requirements', 'Change enablement'],
+        technologies: ['Consulting', 'Project management', 'Requirements', 'Change management'],
         short: 'University project',
-        description: 'Concept for an IT service provider with market/value analysis, requirements spec, rollout roadmap and training concept.',
+        description: 'We compared options for an IT service provider, documented the requirements and planned the rollout and staff training.',
         mediaType: 'icon',
         icon: 'transformation'
       },
       {
-        name: 'RPA Bot Automations (BitGames)',
+        name: 'Robotic process automation (BitGames)',
         link: '',
         github: '',
         technologies: ['RPA', 'Process design', 'Automation', 'Canvas'],
@@ -216,22 +170,22 @@ const projectsList = computed(() => lang.value === 'en'
         icon: 'rpa'
       },
       {
-        name: 'Man in the Middle – Security Lab',
+        name: 'Man-in-the-middle attack in a security lab',
         link: '',
         github: '',
         technologies: ['Networking', 'Security', 'Analysis'],
         short: 'University project',
-        description: 'Milestone reports and poster on a MITM scenario; traffic capture, risks and mitigation notes.',
+        description: 'We analysed network traffic in a lab and documented the risks and possible safeguards in reports and a poster.',
         mediaType: 'icon',
         icon: 'mitm'
       },
       {
-        name: 'SpamFilter (Kaggle dataset)',
+        name: 'Spam filter (Kaggle dataset)',
         link: '',
         github: '',
-        technologies: ['Data prep', 'Classification', 'Email security'],
+        technologies: ['Data preparation', 'Classification', 'Email security'],
         short: 'University project',
-        description: 'Worked with the email_phishing_data.csv dataset (Kaggle) to explore features and prototype a spam/phish filter.',
+        description: 'I used a Kaggle dataset to investigate how to recognise spam and phishing emails and built a prototype filter.',
         mediaType: 'icon',
         icon: 'spam'
       }
@@ -243,17 +197,17 @@ const projectsList = computed(() => lang.value === 'en'
         github: 'https://github.com/Cedric-CJ/virtual-pet',
         technologies: ['Vue','TypeScript','SQL','Docker','REST'],
         short: 'Studienprojekt',
-        description: 'Accounts, zwei Tiere, Pflege- und Spiel-Loops sowie Highscore. UI für schnelles Feedback und spielerische Zustände.',
+        description: 'Mit deinem Konto kannst du eines von zwei Haustieren versorgen und beim Spielen Punkte sammeln.',
         mediaType: 'image',
         media: coverPet
       },
       {
-        name: 'Metallbaumeister Webseite',
+        name: 'Website eines Metallbaumeisters',
         link: 'https://mz24.net/',
         github: 'https://github.com/Cedric-CJ/MZ24',
         technologies: ['HTML','CSS','JavaScript','Vue'],
         short: 'Relaunch & Galerie',
-        description: 'Responsiver Relaunch mit dynamischer Galerie, Vorher/Nachher-Slider und erneuerten Datenschutz-/Impressum-Seiten.',
+        description: 'Ich habe die Website für Smartphones und große Bildschirme überarbeitet. In der Galerie kannst du Vorher-nachher-Bilder vergleichen. Auch das Impressum und die Datenschutzerklärung habe ich aktualisiert.',
         mediaType: 'image',
         media: coverMetal
       },
@@ -262,38 +216,38 @@ const projectsList = computed(() => lang.value === 'en'
         link: '',
         github: '',
         technologies: ['Consulting', 'Projektmanagement', 'Anforderungen', 'Change'],
-        short: 'Uniprojekt',
-        description: 'Konzept für einen IT-Dienstleister mit Markt-/Nutzwertanalyse, Pflichtenheft, Rollout-Plan und Schulungskonzept.',
+        short: 'Studienprojekt',
+        description: 'Für einen IT-Dienstleister haben wir den Markt untersucht und die Optionen mit einer Nutzwertanalyse verglichen. Darauf aufbauend haben wir das Pflichtenheft erstellt und die Einführung und Schulungen geplant.',
         mediaType: 'icon',
         icon: 'transformation'
       },
       {
-        name: 'RPA Bot Automatisierungen (BitGames)',
+        name: 'Automatisierung mit RPA (BitGames)',
         link: '',
         github: '',
         technologies: ['RPA', 'Prozessdesign', 'Automation', 'Canvas'],
-        short: 'Uniprojekt',
+        short: 'Studienprojekt',
         description: 'Für BitGames haben wir beschrieben, wie ein Bot Anfragen aus dem Postfach bearbeitet, Angaben aus Webformularen prüft und die Daten in Excel übernimmt.',
         mediaType: 'icon',
         icon: 'rpa'
       },
       {
-        name: 'Man in the middle – Sicherheitslabor',
+        name: 'Man-in-the-Middle-Angriff im Sicherheitslabor',
         link: '',
         github: '',
         technologies: ['Netzwerk', 'Security', 'Analyse'],
-        short: 'Uniprojekt',
-        description: 'Meilensteine und Poster zu einem MITM-Szenario; Traffic-Analyse, Risiken und Gegenmaßnahmen skizziert.',
+        short: 'Studienprojekt',
+        description: 'Im Labor haben wir den Netzwerkverkehr untersucht und die Risiken und Schutzmaßnahmen in Berichten und auf einem Poster dargestellt.',
         mediaType: 'icon',
         icon: 'mitm'
       },
       {
-        name: 'SpamFilter (Kaggle-Datensatz)',
+        name: 'Spamfilter (Kaggle-Datensatz)',
         link: '',
         github: '',
-        technologies: ['Datenaufbereitung', 'Klassifikation', 'E-Mail-Security'],
-        short: 'Uniprojekt',
-        description: 'Mit dem Datensatz email_phishing_data.csv (Kaggle) Features erkundet und einen Spam-/Phishing-Filter prototypisch aufgebaut.',
+        technologies: ['Datenaufbereitung', 'Klassifikation', 'E-Mail-Sicherheit'],
+        short: 'Studienprojekt',
+        description: 'Mit einem Datensatz von Kaggle habe ich Merkmale von Spam und Phishing-Mails untersucht und einen ersten Filter entwickelt.',
         mediaType: 'icon',
         icon: 'spam'
       }
@@ -302,12 +256,6 @@ const projectsList = computed(() => lang.value === 'en'
 
 const feature = computed(() => projectsList.value[0])
 const rest = computed(() => projectsList.value.slice(1))
-
-const galleryPreview = computed(() => [
-  { src: gallery1, alt: 'All visuals', label: lang.value === 'en' ? 'All visuals' : 'Alle Visuals' },
-  { src: gallery2, alt: 'City scene', label: lang.value === 'en' ? 'City scene' : 'City scene' },
-  { src: gallery3, alt: 'Hover cards', label: lang.value === 'en' ? 'Hover cards' : 'Hover-Karten' },
-])
 
 const links = computed(() => lang.value === 'en'
   ? { gallery: '/gallery', contact: '/contact' }
@@ -319,32 +267,22 @@ const copy = computed(() => lang.value === 'en'
       hero: {
         pill: 'Projects',
         title: 'Projects and case studies',
-        lead: 'I build workflows across applications, from a proof of concept in n8n to early RPA implementations. You’ll also find my websites and university projects here.',
+        lead: 'How can n8n check an order? How could a bot handle support requests? Explore these university projects and the websites I’ve built.',
         tags: ['Process automation', 'RPA', 'Web development'],
         ctaGallery: 'Open gallery',
-        ctaContact: 'Start a project',
-        onRequest: 'Info on request',
-      },
-      gallery: {
-        title: 'Gallery highlights',
-        lead: 'Animation of modernising my site (legacy portfolio to today). Selected frames — adaptive and hover-ready.',
-        cta: 'All visuals'
+        ctaContact: 'Discuss a project',
+        onRequest: 'Ask about this project',
       }
     }
   : {
       hero: {
         pill: 'Projekte',
         title: 'Projekte und Fallstudien',
-        lead: 'Ich verbinde Programme zu einem durchgängigen Ablauf, vom Proof of Concept mit n8n bis zu ersten Umsetzungen mit RPA. Hier zeige ich auch meine Websites und Studienprojekte.',
+        lead: 'Wie lassen sich Bestellungen mit n8n prüfen oder Supportanfragen mit einem Bot bearbeiten? Hier zeige ich meine Studienprojekte und Websites.',
         tags: ['Prozessautomatisierung', 'RPA', 'Webentwicklung'],
         ctaGallery: 'Galerie öffnen',
-        ctaContact: 'Projekt starten',
-        onRequest: 'Infos auf Anfrage',
-      },
-      gallery: {
-        title: 'Galerie-Highlights',
-        lead: 'Animation der Modernisierung meiner Seite (von legacy Portfolio bis heute). Ausgewählte Ausschnitte — adaptiv und hoverbar.',
-        cta: 'Alle Visuals'
+        ctaContact: 'Projekt besprechen',
+        onRequest: 'Zum Projekt nachfragen',
       }
     }
 )
@@ -371,8 +309,8 @@ function setSpotlight(e){
   const el = e.currentTarget
   if (!el) return
   const rect = el.getBoundingClientRect()
-  const x = e.clientX - rect.left
-  const y = e.clientY - rect.top
+  const x = (e.touches?.[0] ?? e).clientX - rect.left
+  const y = (e.touches?.[0] ?? e).clientY - rect.top
   el.style.setProperty('--x', `${x}px`)
   el.style.setProperty('--y', `${y}px`)
 }
@@ -383,7 +321,7 @@ function requestInfo(project){
     : `Anfrage: ${project.name}`
   const body = lang.value === 'en'
     ? `Hi Cedric,\n\nI'm interested in your university project "${project.name}". Please send me more details and, if possible, additional material. Thanks!`
-    : `Hi Cedric,\n\nich interessiere mich für dein Uniprojekt „${project.name}“. Schick mir bitte weitere Infos und gerne zusätzliches Material. Danke!`
+    : `Hi Cedric,\n\nich interessiere mich für dein Studienprojekt „${project.name}“. Schick mir bitte weitere Infos und gerne zusätzliches Material. Danke!`
   const source = `project:${project.name}`
   try {
     window.dispatchEvent(new CustomEvent('open_contact_overlay', { detail: { subject: subj, message: body, source } }))

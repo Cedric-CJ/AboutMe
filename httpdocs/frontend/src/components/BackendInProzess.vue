@@ -1,12 +1,12 @@
 <template>
   <Teleport to="body">
     <Transition name="fade">
-      <div v-if="show" class="backend-modal-overlay" @click.self="closeModal">
+      <dialog v-if="show" ref="modal" aria-labelledby="fallback-title" class="backend-modal-overlay" @cancel.prevent="closeModal" @click.self="closeModal">
         <div class="backend-modal">
           <div class="modal-header">
             <div class="icon-warning">⚠️</div>
-            <h3 class="modal-title">
-              {{ lang === 'en' ? 'System Maintenance' : 'System-Wartung' }}
+            <h3 id="fallback-title" class="modal-title">
+              {{ lang === 'en' ? 'Send by email' : 'Per E-Mail schreiben' }}
             </h3>
             <button @click="closeModal" class="close-btn" :aria-label="lang === 'en' ? 'Close' : 'Schließen'">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -19,18 +19,18 @@
           <div class="modal-body">
             <div class="info-box">
               <p class="main-message">
-                {{ lang === 'en' 
-                  ? 'My contact form backend is currently being updated to provide you with an even better experience.' 
-                  : 'Mein Kontaktformular-Backend wird gerade aktualisiert, um dir ein noch besseres Erlebnis zu bieten.' 
+                {{ lang === 'en'
+                  ? 'I couldn’t confirm delivery through the form.'
+                  : 'Ich kann den Eingang deiner Nachricht über das Formular gerade nicht bestätigen.'
                 }}
               </p>
-              
+
               <div class="divider"></div>
-              
+
               <p class="suggestion">
-                {{ lang === 'en' 
-                  ? 'In the meantime, you can contact me directly via email. I have already pre-filled all your entered information for you.' 
-                  : 'In der Zwischenzeit kannst du mich direkt per E-Mail kontaktieren. Ich habe alle deine eingegebenen Informationen bereits für dich vorausgefüllt.' 
+                {{ lang === 'en'
+                  ? 'You can open a draft in your email app. Check that the message is complete before sending it.'
+                  : 'Du kannst deine Angaben ins E-Mail-Programm übernehmen. Prüfe vor dem Senden, ob die Nachricht vollständig ist.'
                 }}
               </p>
             </div>
@@ -69,9 +69,9 @@
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
                   <polyline points="22,6 12,13 2,6"/>
                 </svg>
-                {{ lang === 'en' ? 'Open Email Client' : 'E-Mail-Programm öffnen' }}
+                {{ lang === 'en' ? 'Open email app' : 'E-Mail-Programm öffnen' }}
               </button>
-              
+
               <button @click="closeModal" class="cancel-btn">
                 {{ lang === 'en' ? 'Cancel' : 'Abbrechen' }}
               </button>
@@ -84,21 +84,21 @@
                 <path d="M12 8h.01"/>
               </svg>
               <span>
-                {{ lang === 'en' 
-                  ? 'I typically respond within 24 hours (business days)' 
-                  : 'Ich antworte in der Regel innerhalb von 24 Stunden (an Werktagen)' 
-                }}
+                {{ lang === 'en'
+                  ? 'You can also write to me at'
+                  : 'Du erreichst mich auch unter'
+                }} {{ companyEmail }}
               </span>
             </div>
           </div>
         </div>
-      </div>
+      </dialog>
     </Transition>
   </Teleport>
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 
 const props = defineProps({
   show: {
@@ -129,10 +129,10 @@ const props = defineProps({
 const emit = defineEmits(['close', 'email-opened'])
 
 const hasData = computed(() => {
-  return props.formData.name || 
-         props.formData.email || 
-         props.formData.phone || 
-         props.formData.subject || 
+  return props.formData.name ||
+         props.formData.email ||
+         props.formData.phone ||
+         props.formData.subject ||
          props.formData.service
 })
 
@@ -141,10 +141,10 @@ const hasData = computed(() => {
  */
 function generateMailtoLink() {
   const { name, email, phone, subject, message, service } = props.formData
-  
+
   // Build email body
   let body = ''
-  
+
   if (props.lang === 'en') {
     body += 'Hello,\n\n'
     if (service) {
@@ -160,25 +160,25 @@ function generateMailtoLink() {
     if (service) {
       body += `Ich interessiere mich für: ${service}\n\n`
     }
-    body += message || 'Ich möchte gerne mit Ihnen in Kontakt treten.\n\n'
+    body += message || 'Ich möchte mit dir Kontakt aufnehmen.\n\n'
     body += '\n---\nKontaktinformationen:\n'
     if (name) body += `Name: ${name}\n`
     if (email) body += `E-Mail: ${email}\n`
     if (phone) body += `Telefon: ${phone}\n`
   }
-  
+
   // Build subject line
   let emailSubject = subject || (props.lang === 'en' ? 'Inquiry' : 'Anfrage')
   if (service && !subject) {
-    emailSubject = props.lang === 'en' 
-      ? `Inquiry: ${service}` 
+    emailSubject = props.lang === 'en'
+      ? `Inquiry: ${service}`
       : `Anfrage: ${service}`
   }
-  
+
   // Encode for URL
   const encodedSubject = encodeURIComponent(emailSubject)
   const encodedBody = encodeURIComponent(body)
-  
+
   return `mailto:${props.companyEmail}?subject=${encodedSubject}&body=${encodedBody}`
 }
 
@@ -188,10 +188,10 @@ function generateMailtoLink() {
 function openEmailClient() {
   const mailtoLink = generateMailtoLink()
   window.location.href = mailtoLink
-  
+
   // Emit event so parent component knows email was opened
   emit('email-opened')
-  
+
   // Close modal after short delay
   setTimeout(() => {
     closeModal()
@@ -205,19 +205,15 @@ function closeModal() {
   emit('close')
 }
 
-// Prevent body scroll when modal is open
-watch(() => props.show, (isOpen) => {
-  if (isOpen) {
-    document.body.style.overflow = 'hidden'
-  } else {
-    document.body.style.overflow = ''
-  }
-})
+const modal = ref(null)
+watch(modal, el => el?.showModal(), { flush: 'post' })
+onBeforeUnmount(() => modal.value?.close())
 </script>
 
 <style scoped>
 /* Overlay */
 .backend-modal-overlay {
+  width:100%; height:100%; max-width:none; max-height:none; margin:0; border:none; color:white; overflow-wrap:anywhere;
   position: fixed;
   top: 0;
   left: 0;
@@ -478,32 +474,32 @@ watch(() => props.show, (isOpen) => {
     max-height: 95vh;
     border-radius: 12px;
   }
-  
+
   .modal-header {
     padding: 20px 20px 16px;
   }
-  
+
   .icon-warning {
     font-size: 40px;
   }
-  
+
   .modal-title {
     font-size: 20px;
   }
-  
+
   .modal-body {
     padding: 20px;
   }
-  
+
   .action-buttons {
     flex-direction: column;
   }
-  
+
   .email-btn,
   .cancel-btn {
     width: 100%;
   }
-  
+
   .preview-grid {
     grid-template-columns: 1fr;
   }

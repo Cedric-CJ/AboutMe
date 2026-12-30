@@ -11,5 +11,8 @@ DirectoryIndex index.php
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # Keep POST bodies intact for the extensionless aliases despite the index.php directories.
+  DirectorySlash Off
+  RewriteOptions AllowNoSlash
   RewriteRule ^(challenge|submit)/?$ $1.php [L]
 </IfModule>

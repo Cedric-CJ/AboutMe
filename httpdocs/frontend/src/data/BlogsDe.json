@@ -1,17 +1,17 @@
 [
   {
-    "title": "Zwei AWE-Module: Digitale Mündigkeit & Beziehungsideale",
+    "title": "Zwei AWE-Module über digitale Mündigkeit und Beziehungsideale",
     "date": "1. September 2025",
     "sections": [
       {
-        "content": "AWE: Digitale Mü(n)digkeit im Datenkapitalismus — Die Grafik funktioniert wie eine Wegkarte der digitalen Mündigkeit: von Cookie-Bannern und Dark Patterns über Werbung, Predictive Analytics und Microtargeting bis zu Bias, Einwilligung und Machtfragen. Quintessenz: vor jedem Klick kurz prüfen. Welche Daten werden abgefragt? Wofür genau? Welcher Mehrwert, welches Risiko, wer profitiert? Diese 10-Sekunden-Risikoprüfung macht aus Reflexen Entscheidungen – und damit aus Müdigkeit Mündigkeit.",
+        "content": "Im Modul „Digitale Mü(n)digkeit im Datenkapitalismus“ ging es um Entscheidungen, die oft nur Sekunden dauern. Ein Beispiel ist der Klick auf ein Cookie-Banner. Wie beeinflusst die Gestaltung, was ich auswähle? Welche Daten gebe ich weiter, wer profitiert davon und welche Risiken gehe ich ein? Die Grafik zeigt, wie solche Entscheidungen mit personalisierter Werbung und Vorhersagen über unser Verhalten zusammenhängen.",
         "image": "./Blog/AWE_Digitale_Muendigkeit.jpg",
-        "imagePosition": "right"
+        "alt": "Übersicht zu Cookie-Bannern, Werbung und der Nutzung persönlicher Daten"
       },
       {
-        "content": "AWE: Let's talk about… Sexualitäts- & Beziehungsideale hinterfragen, neu denken und selbst gestalten — Das Modul bot einen klaren, sicheren Rahmen, um gängige Vorstellungen zu prüfen und Sprache bewusster zu wählen. Praktische Tools wie Werte- und Grenzen-Check-ins übersetzen große Themen in handhabbare Gespräche. Der Abschlussfilm \"Female Pleasure\" hat die Wirkung von Sprache und Normen eindrucksvoll verdichtet: Diversität im Ausdruck ist kein Extra, sondern verändert Sichtbarkeit, Handlungsspielräume und Selbstbestimmung. Ergebnis: weniger Klischee, mehr Klarheit und Konsens – hin zu Beziehungen, die wirklich passen.",
+        "content": "Im zweiten Modul „Let’s talk about…“ haben wir darüber gesprochen, welche Vorstellungen von Sexualität und Beziehungen uns prägen. In Übungen haben wir ausprobiert, wie sich eigene Werte, Wünsche und Grenzen ansprechen lassen. Zum Abschluss haben wir den Film „Female Pleasure“ gesehen. Mich hat beschäftigt, wie stark Sprache und gesellschaftliche Erwartungen beeinflussen, wer offen über Sexualität sprechen kann.",
         "image": "./Blog/AWE_Female_Pleasure.jpg",
-        "imagePosition": "left"
+        "alt": "Abbildung zum Film „Female Pleasure“"
       }
     ],
     "id": "awe",
@@ -25,7 +25,7 @@
       {
         "content": "Ich bin Cedric Arnhold, {age} Jahre alt. Als ich diesen Blog im Februar 2025 begonnen habe, war ich im Praktikum beim Bundesministerium für Digitales und Verkehr. Dort habe ich meine ersten Erfahrungen mit der Verwaltung von Servern gesammelt. Inzwischen habe ich mein Studium der Wirtschaftsinformatik an der HTW Berlin abgeschlossen und arbeite als Fachinformatiker für Systemintegration an der Biobank Tübingen. Hier halte ich fest, was ich bei meinen Projekten ausprobiere und was dabei herauskommt.",
         "image": "./Blog/Me.jpg",
-        "imagePosition": "left"
+        "alt": "Porträt von Cedric Arnhold"
       }
     ],
     "linkText": "LinkedIn",
@@ -34,17 +34,17 @@
   },
   {
     "title": "Unsere Deutschlandtour",
-    "date": "Dienstag, 01. Oktober 2024",
+    "date": "Dienstag, 1. Oktober 2024",
     "sections": [
       {
-        "content": "Unser Abenteuer begann an einem klaren Morgen in Berlin. Mit unserer Vespa Primavera 50 starteten wir zu einer zweimonatigen Tour durch Norddeutschland. Von Berlin über Swinemünde, Rügen, Lübeck, Kiel bis nach Flensburg und Ribe entdeckten wir malerische Küstenstädte und gemütliche Cafés. Ein Höhepunkt war der zweiwöchige Stopp bei meinen Großeltern in Brunsbüttel, wo wir neue Energie tankten.",
-        "imagePosition": "right",
-        "video": "./Blog/Vespa.mp4"
+        "content": "Mit unserer Vespa Primavera 50 sind wir zwei Monate durch den Norden gefahren. Von Berlin ging es über Swinemünde und Rügen nach Lübeck, Kiel und Flensburg und weiter bis nach Ribe in Dänemark. Unterwegs haben wir in kleinen Küstenorten und Cafés Pause gemacht. Besonders gern denke ich an die zwei Wochen bei meinen Großeltern in Brunsbüttel zurück.",
+        "video": "./Blog/Vespa.mp4",
+        "alt": "Mit der Vespa auf Tour"
       },
       {
-        "content": "Auf der Rückreise von Brunsbüttel nach Berlin traten unerwartete Herausforderungen auf. In Wolfsburg führte uns eine irreführende Beschilderung fast auf die Autobahn, zum Glück hatten wir das blaue Schild im letzten Moment gesehen. Über Bremerhaven, Bremen, Celle und den atemberaubenden Harz führend, verbrachten wir schließlich eine Woche im Erzgebirge bei der Großmutter meiner Partnerin. Ein plötzlicher Temperaturabfall und heftiger Regen zwangen uns, die Tour einige Tage früher zu beenden. Auch wenn wir Dresden und die Schwedenlöcher nicht besuchen konnten, bleibt diese Reise ein unvergessliches Abenteuer, das uns noch lange in Erinnerung bleiben wird.",
+        "content": "Auf dem Rückweg nach Berlin kamen wir durch Bremerhaven, Bremen, Celle und den Harz. In Wolfsburg hätten wir beinahe die Auffahrt zur Autobahn genommen. Zum Glück haben wir das blaue Schild noch rechtzeitig gesehen. Im Erzgebirge waren wir eine Woche bei der Großmutter meiner Freundin. Dann wurde es plötzlich kalt und regnete so stark, dass wir ein paar Tage früher nach Hause gefahren sind. Dresden und die Schwedenlöcher mussten wir auslassen.",
         "video": "./Blog/Tour.mp4",
-        "imagePosition": "left"
+        "alt": "Stationen unserer Deutschlandtour"
       }
     ],
     "id": "tour"

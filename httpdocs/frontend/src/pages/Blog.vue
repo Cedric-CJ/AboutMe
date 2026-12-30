@@ -24,9 +24,9 @@
       <div v-show="open.has(post.id)" class="body">
         <HomeNetwork v-if="post.id === 'heimserver' && open.has(post.id)" :english="english" />
         <div v-for="(section, i) in post.sections" :key="i" :class="{ illustrated: section.video || section.image }">
-          <video v-if="open.has(post.id) && section.video" controls playsinline muted autoplay @vue:mounted="playVideo" :src="media(section.video)" :aria-label="post.title" />
+          <video v-if="open.has(post.id) && section.video" controls playsinline muted :autoplay="autoPlay" :src="media(section.video)" :aria-label="section.alt" />
           <a v-else-if="open.has(post.id) && section.image" :href="media(section.image)" target="_blank" rel="noopener">
-            <img :src="media(section.image)" :alt="post.title" decoding="async" loading="lazy" />
+            <img :src="media(section.image)" :alt="section.alt" decoding="async" loading="lazy" />
           </a>
           <p>{{ section.content.replace('{age}', age) }}</p>
         </div>
@@ -57,6 +57,7 @@ const route = useRoute()
 const english = computed(() => route.name === 'en-blog')
 const posts = computed(() => english.value ? [...updates.en, ...en] : [...updates.de, ...de])
 const media = path => import.meta.env.BASE_URL + path.slice(2)
+const autoPlay = !matchMedia('(prefers-reduced-motion: reduce)').matches
 const open = ref(new Set())
 const read = ref(new Set())
 const rememberRead = ref(false)
@@ -67,12 +68,6 @@ try {
   const legacy = ['cedric', 'tour', 'awe']
   read.value = new Set(saved.includes('1') ? legacy.filter((_, i) => saved[i] === '1') : saved)
 } catch {}
-
-function playVideo({ el }) {
-  // Explicit play covers clips that start below the fold. Native controls remain usable if blocked.
-  el.muted = true
-  el.play().catch(() => {})
-}
 
 function toggle(id) {
   if (open.value.has(id)) return open.value.delete(id)
@@ -108,7 +103,7 @@ article {
 article:hover, article.expanded { border-color: rgba(var(--accent-rgb), .65) }
 button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: .8rem; text-align: left; font-weight: 700; font-size: clamp(1.15rem, 2vw, 1.5rem); color: white }
 small { display: block; color: var(--accent-label, var(--accent-raw)); font: 600 .85rem monospace; margin-bottom: .45rem }
-svg { flex-shrink: 0; transition: transform .18s; color: var(--accent-raw) }
+svg { flex-shrink: 0; transition: transform .18s; color: var(--accent-label) }
 .expanded svg { transform: rotate(180deg) }
 .summary { margin-top: .75rem }
 .body { display: grid; gap: 1rem; margin-top: 1rem; line-height: 1.65 }

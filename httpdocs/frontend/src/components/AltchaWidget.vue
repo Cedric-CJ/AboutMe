@@ -12,12 +12,12 @@
       @verified="handleVerified"
       @error="handleError"
     ></altcha-widget>
-    <div v-if="error" class="altcha-error">{{ error }}</div>
+    <div v-if="error" class="altcha-error" role="alert">{{ error }}</div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue';
+import { ref, computed } from 'vue';
 import 'altcha';
 
 const props = defineProps({
@@ -51,39 +51,22 @@ const verified = ref(false);
 const error = ref(null);
 const challengeUrl = ref(props.apiUrl);
 
-const i18n = computed(() => {
-  if (props.lang === 'de') {
-    return {
-      verificationFailed: 'Verifizierung fehlgeschlagen. Bitte versuchen Sie es erneut.',
-      verificationFailedLater: 'Verifizierung fehlgeschlagen. Bitte versuchen Sie es spaeter erneut.',
-      verificationExpired: 'Verifizierung abgelaufen. Bitte erneut versuchen.',
-      verifying: 'Überprüfung läuft ...',
-      verifyingWait: 'Überprüfung läuft ... bitte warten.',
-      genericError: 'Ein Fehler ist aufgetreten.'
-    };
-  }
-  return {
-    verificationFailed: 'Verification failed. Please try again.',
-    verificationFailedLater: 'Verification failed. Please try again later.',
-    verificationExpired: 'Verification expired. Please try again.',
-    verifying: 'Verifying...',
-    verifyingWait: 'Verifying... please wait.',
-    genericError: 'An error occurred.'
-  };
-});
+const failure = computed(() => props.lang === 'de'
+  ? 'Der Spamschutz ist fehlgeschlagen. Versuche es erneut oder schreib mir direkt per E-Mail.'
+  : 'The spam check failed. Please try again or email me directly.')
 
 const widgetStrings = computed(() => {
   if (props.lang === 'de') {
-    const aria = 'ALTCHA Webseite (oeffnet sich in neuem Fenster)';
+    const aria = 'ALTCHA-Website (öffnet sich in einem neuen Fenster)';
     return JSON.stringify({
       ariaLinkLabel: aria,
       error: 'Verifizierung fehlgeschlagen. Bitte erneut versuchen.',
       expired: 'Verifizierung abgelaufen. Bitte erneut versuchen.',
-      footer: `Geschuetzt von <a href="https://altcha.org" target="_blank" aria-label="${aria}">ALTCHA</a>`,
+      footer: `Geschützt von <a href="https://altcha.org" target="_blank" aria-label="${aria}">ALTCHA</a>`,
       label: 'Ich bin kein Roboter',
       verified: 'Verifiziert',
-      verifying: 'Überprüfung läuft ...',
-      waitAlert: 'Überprüfung läuft ... bitte warten.'
+      verifying: 'Prüfung läuft…',
+      waitAlert: 'Die Prüfung läuft. Bitte warte kurz.'
     });
   }
   return undefined;
@@ -96,8 +79,14 @@ function handleStateChange(event) {
   const state = event.detail?.state;
   emit('statechange', state);
 
-  if (state === 'error') {
-    error.value = i18n.value.verificationFailed;
+  if (state !== 'verified') {
+    verified.value = false
+    payload.value = null
+  }
+  if (state === 'expired') {
+    error.value = props.lang === 'de' ? 'Die Prüfung ist abgelaufen. Bitte wiederhole sie.' : 'The check expired. Please try again.'
+  } else if (state === 'error') {
+    error.value = failure.value;
   } else {
     error.value = null;
   }
@@ -116,15 +105,9 @@ function handleVerified(event) {
 /**
  * Handle errors
  */
-function handleError(event) {
-  const msg = event.detail?.error;
-  if (msg && typeof msg === 'string') {
-    error.value = /verification failed|failed to fetch/i.test(msg)
-      ? i18n.value.verificationFailed
-      : msg;
-  } else {
-    error.value = i18n.value.genericError;
-  }
+function handleError() {
+  error.value = failure.value;
+  emit('statechange', 'error')
   verified.value = false;
   payload.value = null;
   emit('error', error.value);
@@ -169,9 +152,7 @@ defineExpose({
   reset
 });
 
-onMounted(() => {
-  // Widget is automatically initialized by the web component
-});
+
 </script>
 
 <style scoped>
@@ -191,7 +172,7 @@ altcha-widget {
   background: rgba(239, 68, 68, 0.1);
   border: 1px solid rgba(239, 68, 68, 0.3);
   border-radius: 6px;
-  color: #ef4444;
+  color: #ffb5b5;
   font-size: 14px;
 }
 

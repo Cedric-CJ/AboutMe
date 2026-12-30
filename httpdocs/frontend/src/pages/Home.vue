@@ -46,7 +46,7 @@
         <p v-show="trustDetail" id="trust-detail" aria-live="polite">{{ trustDetail }}</p>
       </div>
 
-      <button class="scroll-indicator" :aria-label="lang === 'de' ? 'Zu Aktuelles' : 'Go to updates'" @click="goToUpdates">
+      <button class="scroll-indicator" :aria-label="lang === 'de' ? 'Zu den aktuellen Beiträgen' : 'Go to updates'" @click="goToUpdates">
         <div class="mouse"><div class="wheel"></div></div>
         <span class="swipe-dot"></span>
       </button>
@@ -96,7 +96,7 @@
               </ul>
               <div class="project-actions">
                 <a :href="project.link" target="_blank" rel="noreferrer" class="project-btn primary">
-                  {{ lang==='en' ? 'Live' : 'Live' }}
+                  {{ lang==='en' ? 'Visit site' : 'Zur Website' }}
                 </a>
                 <a :href="project.github" target="_blank" rel="noreferrer" class="project-btn ghost">
                   GitHub
@@ -111,22 +111,21 @@
 
       <div class="contact-cta">
         <div class="contact-card">
-          <h3>{{ lang==='en' ? 'Where do you enter the same information twice?' : 'Welche Angaben tippt ihr zweimal ein?' }}</h3>
+          <h3>{{ lang==='en' ? 'Where do you enter the same information twice?' : 'Welche Angaben tippst du zweimal ein?' }}</h3>
           <p>{{ lang==='en'
             ? "Describe a typical order without including any customer data. I can help you identify the first step worth testing. Implementation and day-to-day operations stay with your team or IT provider."
-            : 'Beschreib mir einen typischen Auftrag, gern ohne Kundendaten. Wir schauen uns an, welche Schritte sich für einen ersten Test eignen. Die Umsetzung und den Betrieb übernehmt ihr mit eurer IT oder einem Dienstleister.' }}</p>
+            : 'Beschreib mir einen typischen Auftrag, bitte ohne Kundendaten. Wir schauen uns an, welche Schritte sich für einen ersten Test eignen. Umsetzung und Betrieb bleiben bei deiner IT oder deinem Dienstleister.' }}</p>
           <RouterLink :to="lang === 'de' ? '/kontakt' : '/contact'" class="cta primary">
-            {{ lang==='en' ? 'Get in touch now' : 'Jetzt Kontakt aufnehmen' }}<SeasonMark />
+            {{ lang==='en' ? 'Get in touch' : 'Kontakt aufnehmen' }}<SeasonMark />
           </RouterLink>
         </div>
       </div>
 
 
     <transition name="fade">
-      <div
-        v-if="showPrivacy"
+      <dialog ref="guide"
+        v-if="showPrivacy" @cancel.prevent="closePrivacy"
         class="privacy-overlay"
-        role="dialog"
         aria-modal="true"
         :aria-label="privacyIntro.kicker"
       >
@@ -142,7 +141,7 @@
               </div>
               <div class="privacy-heading-text">
                 <p class="pill-badge text-xs px-3 py-1">{{ privacyIntro.kicker }}</p>
-                <h3 class="privacy-title">{{ privacyIntro.title }}</h3>
+                <h2 class="privacy-title">{{ privacyIntro.title }}</h2>
                 <p class="privacy-lead">{{ privacyIntro.lead }}</p>
               </div>
             </div>
@@ -219,7 +218,7 @@
             </div>
           </footer>
         </div>
-      </div>
+      </dialog>
     </transition>
   </section>
 </template>
@@ -250,10 +249,6 @@ onBeforeUnmount(() => {
     document.removeEventListener('click', trustOutsideHandler)
     trustOutsideHandler = null
   }
-  if (privacyKeyHandler) {
-    window.removeEventListener('keydown', privacyKeyHandler)
-    privacyKeyHandler = null
-  }
   if (privacyOutsideHandler) {
     document.removeEventListener('click', privacyOutsideHandler, true)
     privacyOutsideHandler = null
@@ -266,46 +261,46 @@ const heroLines = computed(() => lang.value === 'en'
   : ['Was lässt sich', 'in deinem Betrieb', 'automatisieren?']
 )
 const heroSub = computed(() => lang.value === 'en'
-  ? 'I’m Cedric Arnhold. I help small businesses work out which parts of a process they could automate. I’m also a first point of contact for questions about IT, security, privacy and your website.'
-  : 'Ich bin Cedric Arnhold. Ich helfe kleinen Betrieben, Abläufe zu analysieren und Möglichkeiten zur Prozessautomatisierung zu erkennen. Auch bei Fragen zu IT, Sicherheit, Datenschutz und deiner Website bin ich eine erste Anlaufstelle.'
+  ? 'I’m Cedric Arnhold. I help small businesses work out which tasks they could automate. You can also ask me about IT security, privacy and your website.'
+  : 'Ich bin Cedric Arnhold. Ich helfe kleinen Betrieben herauszufinden, welche Arbeitsschritte sie automatisieren können. Du kannst mich auch zu IT-Sicherheit, Datenschutz und deiner Website fragen.'
 )
 const ctaSecondary = computed(() => lang.value === 'en' ? 'Projects' : 'Projekte')
 
 const trustBadges = computed(() => lang.value === 'en'
   ? [
       {
-        title: 'Cookie-free',
-        desc: 'No trackers or marketing cookies.',
+        title: 'Privacy',
+        desc: 'No analytics or advertising cookies.',
         icon: 'cookie',
         detail: 'I use local fonts and scripts. ALTCHA protects the contact form against spam. You can clear your preferences via the cookie icon.'
       },
       {
-        title: 'EU hosting',
-        desc: 'Hosted in German data centres.',
+        title: 'Hosting',
+        desc: 'Hosted by netcup GmbH.',
         icon: 'shield',
-        detail: 'The site runs on servers in Germany. External city data loads only when you request it.'
+        detail: 'Photos and videos load directly from this site. External city data loads only when you request it.'
       },
       {
-        title: 'Open source',
-        desc: 'Code you can inspect and evolve.',
+        title: 'Source code',
+        desc: 'Browse my projects on GitHub.',
         icon: 'github',
         detail: 'This site uses Vue, Vite and ALTCHA. The project cards link to the source code on GitHub.'
       },
     ]
   : [
       {
-        title: 'Cookie-frei', icon: 'cookie',
-        desc: 'Keine Tracker oder Marketing-Cookies.',
+        title: 'Datenschutz', icon: 'cookie',
+        desc: 'Keine Analyse- oder Werbe-Cookies.',
         detail: 'Schriften und Skripte lade ich lokal. ALTCHA schützt das Kontaktformular vor Spam. Über das Cookie-Symbol kannst du deine Einstellungen löschen.'
       },
       {
-        title: 'EU-Hosting', icon: 'shield',
-        desc: 'Gehostet in deutschen Rechenzentren.',
-        detail: 'Die Website läuft auf Servern in Deutschland. Externe Ortsdaten lädt die Galerie erst auf deinen Wunsch.'
+        title: 'Hosting', icon: 'shield',
+        desc: 'Mein Anbieter ist die netcup GmbH.',
+        detail: 'Fotos und Videos lade ich direkt von dieser Website. Externe Ortsdaten lädt die Galerie erst auf deinen Wunsch.'
       },
       {
-        title: 'Open Source', icon: 'github',
-        desc: 'Code, den du nachvollziehen kannst.',
+        title: 'Quellcode', icon: 'github',
+        desc: 'Meine Projekte auf GitHub.',
         detail: 'Für diese Seite verwende ich Vue, Vite und ALTCHA. Bei meinen Beispielprojekten findest du den jeweiligen Quellcode auf GitHub.'
       },
     ]
@@ -331,16 +326,16 @@ const projectsPreview = computed(() => lang.value === 'en'
       {
         title: 'Virtual Pet',
         subtitle: 'University project',
-        desc: 'Accounts, caring loops and high scores wrapped in a playful UI.',
+        desc: 'Choose one of two pets, look after it and play for a high score.',
         stack: ['Vue', 'TypeScript', 'SQL', 'Docker'],
         link: 'https://virtual-pet-bcky.onrender.com/',
         github: 'https://github.com/Cedric-CJ/virtual-pet',
         image: coverPet
       },
       {
-        title: 'Metal Master Website',
+        title: 'Metalworking website',
         subtitle: 'Redesign & gallery',
-        desc: 'Responsive relaunch with modern gallery, before/after slider and legal pages.',
+        desc: 'I redesigned the website and added a gallery with a slider to compare photos.',
         stack: ['Vue', 'JavaScript', 'Responsive', 'Gallery'],
         link: 'https://mz24.net/',
         github: 'https://github.com/Cedric-CJ/MZ24',
@@ -351,7 +346,7 @@ const projectsPreview = computed(() => lang.value === 'en'
       {
         title: 'Virtuelles Haustier',
         subtitle: 'Studienprojekt',
-        desc: 'Accounts, Pflege-Loops und Highscores in einer spielerischen UI.',
+        desc: 'Wähle eines von zwei Haustieren, versorge es und sammle beim Spielen Punkte.',
         stack: ['Vue', 'TypeScript', 'SQL', 'Docker'],
         link: 'https://virtual-pet-bcky.onrender.com/',
         github: 'https://github.com/Cedric-CJ/virtual-pet',
@@ -360,7 +355,7 @@ const projectsPreview = computed(() => lang.value === 'en'
       {
         title: 'Metallbaumeister',
         subtitle: 'Relaunch & Galerie',
-        desc: 'Responsiver Relaunch mit moderner Galerie, Vorher/Nachher-Slider und angepassten Datenschutz-Informationen.',
+        desc: 'Für die neue Website habe ich eine Galerie mit einem Schieberegler für Vorher-nachher-Bilder gebaut.',
         stack: ['Vue', 'JavaScript', 'Responsive', 'Galerie'],
         link: 'https://mz24.net/',
         github: 'https://github.com/Cedric-CJ/MZ24',
@@ -373,16 +368,17 @@ function setSpotlight(e){
   const el = e.currentTarget
   if (!el) return
   const rect = el.getBoundingClientRect()
-const x = e.clientX - rect.left
-const y = e.clientY - rect.top
+  const x = (e.touches?.[0] ?? e).clientX - rect.left
+  const y = (e.touches?.[0] ?? e).clientY - rect.top
 el.style.setProperty('--x', `${x}px`)
 el.style.setProperty('--y', `${y}px`)
 }
 
+const guide = ref(null)
+watch(guide, el => el?.showModal(), { flush: 'post' })
 const showPrivacy = ref(false)
 const openPrivacySection = ref(null)
 const privacyModalRef = ref(null)
-let privacyKeyHandler = null
 let privacyOutsideHandler = null
 let bodyLocked = false
 let lockedScrollY = 0
@@ -403,7 +399,7 @@ const privacySections = computed(() => {
       id: 'principles', kicker: 'Website', title: t('Welche Angaben brauchst du wirklich?', 'What do you actually need to know?'),
       items: [
         { term: t('Anfrage', 'Enquiry'), desc: t('Reicht die E-Mail-Adresse für ein Angebot? Dann kann die Telefonnummer freiwillig bleiben. Halte fest, wofür du die Angaben brauchst und wer die Nachricht erhält.', 'If an email address is enough for a quote, the phone number can be optional. Record why you need each field and who receives the message.') },
-        { term: t('Externe Dienste', 'Third-party services'), desc: t('Öffne die Website ohne Anmeldung. Welche Anbieter erhalten schon beim Laden Daten? Prüfe auch Karten, Videos und den Browserspeicher. § 25 TDDDG erfasst mehr als Cookies. Ohne Ausnahme ist vor dem Speichern oder Auslesen eine Einwilligung nötig.', 'Check which providers receive data before anyone signs in. Look at maps, videos and browser storage. Section 25 TDDDG covers more than cookies. Unless an exception applies, obtain consent before storing or accessing information.'), url: 'https://www.gesetze-im-internet.de/ttdsg/__25.html', label: '§ 25 TDDDG' }
+        { term: t('Externe Dienste', 'Third-party services'), desc: t('Öffne die Website ohne Anmeldung. Welche Anbieter erhalten schon beim Laden Daten? Prüfe auch Karten, Videos und den Browserspeicher. § 25 TDDDG erfasst mehr als Cookies. Greift keine gesetzliche Ausnahme, brauchst du vor dem Speichern oder Auslesen eine Einwilligung.', 'Check which providers receive data before anyone signs in. Look at maps, videos and browser storage. Section 25 TDDDG covers more than cookies. Unless an exception applies, obtain consent before storing or accessing information.'), url: 'https://www.gesetze-im-internet.de/ttdsg/__25.html', label: '§ 25 TDDDG' }
       ]
     },
     {
@@ -424,8 +420,8 @@ const privacySections = computed(() => {
       id: 'nis2', kicker: 'NIS-2', title: t('Was betrifft deinen Betrieb?', 'Does your business fall within scope?'),
       items: [
         { term: t('Einordnung', 'Scope'), desc: t('In Deutschland gilt das Umsetzungsgesetz seit dem 6. Dezember 2025. Prüfe Tätigkeit, Branche, Größe und Sonderfälle nach § 28 BSIG. Eine Sicherheitsfrage deines Auftraggebers allein macht deinen Betrieb noch nicht meldepflichtig.', 'The German implementing law has applied since 6 December 2025. Check activities, sector, size and special cases under section 28 BSIG. A customer’s security questionnaire alone does not trigger statutory reporting duties.'), url: 'https://www.gesetze-im-internet.de/bsig_2025/__28.html', label: '§ 28 BSIG' },
-        { term: t('Zuständigkeiten', 'Responsibilities'), desc: t('Für betroffene Einrichtungen gehören Risikomanagement, Registrierung und ein Meldeweg für erhebliche Sicherheitsvorfälle auf die Tagesordnung. Die Geschäftsleitung muss die Maßnahmen umsetzen und überwachen. Auch Zulieferer können vertragliche Anforderungen erhalten.', 'In-scope organisations need risk management, registration and a reporting process for significant incidents. Management must implement and oversee measures. Suppliers may also face contractual requirements.'), url: 'https://www.gesetze-im-internet.de/bsig_2025/BJNR12D0B0025.html', label: '§§ 30, 32, 33, 38 BSIG' },
-        { term: t('Erste Schritte', 'First steps'), desc: t('Legt fest, wer einen Vorfall bewertet und wer das BSI informiert. Für erhebliche Vorfälle gilt grundsätzlich eine frühe Erstmeldung binnen 24 Stunden und eine Meldung binnen 72 Stunden ab Kenntnis. Prüft unabhängig davon, ob personenbezogene Daten betroffen sind und eine Meldung nach Art. 33 DSGVO nötig ist.', 'Decide who assesses incidents and contacts the BSI. Significant incidents generally require an early warning within 24 hours and a notification within 72 hours of awareness. Separately assess any personal data breach under Article 33 GDPR.'), url: 'https://mip2.bsi.bund.de/de/info-nis2-registrierung/', label: 'BSI · NIS-2' }
+        { term: t('Zuständigkeiten', 'Responsibilities'), desc: t('Für betroffene Einrichtungen gehören Risikomanagement, Registrierung und ein Meldeweg für erhebliche Sicherheitsvorfälle zu den Pflichten. Die Geschäftsleitung muss die Maßnahmen umsetzen und überwachen. Auch Zulieferer können vertragliche Anforderungen erhalten.', 'In-scope organisations need risk management, registration and a reporting process for significant incidents. Management must implement and oversee measures. Suppliers may also face contractual requirements.'), url: 'https://www.gesetze-im-internet.de/bsig_2025/BJNR12D0B0025.html', label: '§§ 30, 32, 33, 38 BSIG' },
+        { term: t('Erste Schritte', 'First steps'), desc: t('Lege fest, wer einen Vorfall bewertet und wer das BSI informiert. Für erhebliche Vorfälle gilt grundsätzlich eine frühe Erstmeldung binnen 24 Stunden und eine Meldung binnen 72 Stunden ab Kenntnis. Prüfe unabhängig davon, ob personenbezogene Daten betroffen sind und eine Meldung nach Art. 33 DSGVO nötig ist.', 'Decide who assesses incidents and contacts the BSI. Significant incidents generally require an early warning within 24 hours and a notification within 72 hours of awareness. Separately assess any personal data breach under Article 33 GDPR.'), url: 'https://mip2.bsi.bund.de/de/info-nis2-registrierung/', label: 'BSI · NIS-2' }
       ]
     }
   ]
@@ -437,6 +433,7 @@ function openPrivacy(){
   lockBodyScroll()
 }
 function closePrivacy(){
+  guide.value?.close()
   showPrivacy.value = false
   openPrivacySection.value = null
   unlockBodyScroll()
@@ -462,13 +459,6 @@ watch(showPrivacy, (visible) => {
   if (typeof window === 'undefined') return
   if (visible) {
     lockBodyScroll()
-    if (privacyKeyHandler) {
-      window.removeEventListener('keydown', privacyKeyHandler)
-    }
-    privacyKeyHandler = (e) => {
-      if (e.key === 'Escape') closePrivacy()
-    }
-    window.addEventListener('keydown', privacyKeyHandler)
 
     if (privacyOutsideHandler) {
       document.removeEventListener('click', privacyOutsideHandler, true)
@@ -484,9 +474,7 @@ watch(showPrivacy, (visible) => {
       }
     }
     document.addEventListener('click', privacyOutsideHandler, true)
-  } else if (privacyKeyHandler) {
-    window.removeEventListener('keydown', privacyKeyHandler)
-    privacyKeyHandler = null
+  } else {
     if (privacyOutsideHandler) {
       document.removeEventListener('click', privacyOutsideHandler, true)
       privacyOutsideHandler = null
@@ -603,6 +591,8 @@ function unlockBodyScroll(){
   transition: all .2s ease;
 }
 .cta.small{
+  display: inline-block;
+  max-width: 100%;
   padding: 10px 16px;
   font-size: 0.85rem;
 }
@@ -628,7 +618,7 @@ function unlockBodyScroll(){
 }
 .trust-card:hover, .trust-card[aria-expanded=true] { border-color: var(--accent-raw); background-color: #37546b }
 .icon-badge {
-  color:var(--accent-raw);
+  color:var(--accent-label);
   display: grid; place-items:center; width:42px; height:42px; flex-shrink:0;
   border-radius:12px; border: 1px solid #ffffff30;
 }
@@ -636,7 +626,7 @@ function unlockBodyScroll(){
 .card-text strong { color:white; font-size:1.05rem }
 .card-text span { color:#d5dfeb; font-size:.92rem }
 .disclosure { position:absolute; right:10px; top:12px; color:#bcd3de; transition:transform .18s }
-[aria-expanded=true] .disclosure { transform:rotate(180deg); color:var(--accent-raw) }
+[aria-expanded=true] .disclosure { transform:rotate(180deg); color:var(--accent-label) }
 #trust-detail { margin-top:12px; padding:16px 20px; border:1px solid #ffffff25; background:#0d1e2ded; border-radius:14px; text-align:left }
 @media (min-width: 641px) and (max-width: 970px) {
   .trust-card { flex-direction:column; padding:16px; gap:10px; text-align:center }
@@ -705,6 +695,7 @@ function unlockBodyScroll(){
   margin-right: auto;
 }
 .projects-header{
+  flex-wrap:wrap;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -721,7 +712,7 @@ function unlockBodyScroll(){
 .projects-grid{
   margin-top: 1.5rem;
   display:grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px,1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%,280px),1fr));
   gap: 1.5rem;
 }
 .project-card{
@@ -734,7 +725,7 @@ function unlockBodyScroll(){
   flex-direction:column;
 }
 .project-image{
-  width:100%; object-fit:cover;
+  object-fit:cover;
   width: 100%;
   aspect-ratio: 16 / 9;
   height: clamp(180px, 26vw, 240px);
@@ -903,6 +894,7 @@ function unlockBodyScroll(){
 }
 
 .privacy-overlay{
+  width:100%; height:100%; max-width:none; max-height:none; margin:0; border:none; background:transparent; color:inherit;
   position: fixed;
   inset: 0;
   z-index: 320;

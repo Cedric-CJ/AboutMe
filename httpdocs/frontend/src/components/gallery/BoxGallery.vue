@@ -20,7 +20,7 @@ const selected = ref(null)
 const photos = computed(() => [
   { name: 'BerlinerBär', title: english.value ? 'Berlin Bear' : 'Berliner Bär' },
   { name: 'Huhn', title: english.value ? 'Chicken' : 'Huhn' },
-  { name: 'Ribe', title: english.value ? 'Ribe Viking Village' : 'Ribe Wikinger Dorf' },
+  { name: 'Ribe', title: english.value ? 'Ribe Viking Village' : 'Wikingerdorf in Ribe' },
   { name: 'Steg', title: english.value ? 'Pier with Boats' : 'Bootssteg' }
 ])
 </script>

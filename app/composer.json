@@ -4,6 +4,8 @@
   "type": "project",
   "require": {
     "php": ">=7.4",
+    "ext-mbstring": "*",
+    "ext-openssl": "*",
     "phpmailer/phpmailer": "^7.4"
   },
   "require-dev": {},

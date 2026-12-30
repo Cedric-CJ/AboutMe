@@ -6,36 +6,36 @@
 
         <div class="contact-top">
           <h2 class="text-xl font-semibold">{{ lang === 'de' ? 'Kontakt' : 'Contact' }}</h2>
-          <button type="button" class="ghost-close" :aria-label="lang === 'de' ? 'Schließen' : 'Close'" @click="handleCloseClick">✕</button>
+          <button type="button" class="ghost-close" :disabled="isSubmitting" :aria-label="lang === 'de' ? 'Schließen' : 'Close'" @click="handleCloseClick">✕</button>
         </div>
         <div class="mt-5 quick-links" @mousemove="handleMouseMove" @touchmove="handleMouseMove">
-          <button class="card" @click="openEmail">
+          <button class="card" :aria-label="lang === 'de' ? 'E-Mail' : 'Email'" @click="openEmail">
             <div class="card-content">
-              <img :src="isDark ? emailDark : emailLight" :alt="lang==='en' ? 'Email' : 'E-Mail'" class="icon" />
+              <img :src="emailLight" alt="" class="icon" />
               <div class="card-text">
                 <p class="label">{{ lang==='en' ? 'Email' : 'E-Mail' }}</p>
               </div>
             </div>
           </button>
-          <button class="card" type="button" @click="openLink('https://github.com/Cedric-CJ')">
+          <button class="card" aria-label="GitHub" type="button" @click="openLink('https://github.com/Cedric-CJ')">
             <div class="card-content">
-              <img :src="isDark ? githubDark : githubLight" alt="GitHub" class="icon" />
+              <img :src="githubLight" alt="" class="icon" />
               <div class="card-text">
                 <p class="label">GitHub</p>
               </div>
             </div>
           </button>
-          <button class="card" type="button" @click="openLink('https://www.linkedin.com/in/cedric-arnhold-853a122a0')">
+          <button class="card" aria-label="LinkedIn" type="button" @click="openLink('https://www.linkedin.com/in/cedric-arnhold-853a122a0')">
             <div class="card-content">
-              <img :src="isDark ? linkedinDark : linkedinLight" alt="LinkedIn" class="icon" />
+              <img :src="linkedinLight" alt="" class="icon" />
               <div class="card-text">
                 <p class="label">LinkedIn</p>
               </div>
             </div>
           </button>
-          <button class="card" type="button" @click="openLink('https://discord.com/users/456140165094572054')">
+          <button class="card" aria-label="Discord" type="button" @click="openLink('https://discord.com/users/456140165094572054')">
             <div class="card-content">
-              <img :src="isDark ? discordDark : discordLight" alt="Discord" class="icon" />
+              <img :src="discordLight" alt="" class="icon" />
               <div class="card-text">
                 <p class="label">Discord</p>
               </div>
@@ -45,61 +45,69 @@
 
         <div class="accent-divider my-6"></div>
 
-        <form @submit.prevent="submitInquiry" class="form-grid">
+        <form @submit.prevent="submitInquiry" class="form-grid" @input="submitSuccess = false">
           <div v-if="pendingRestore?.data" class="restore-banner">
             <div class="restore-text">
               <p class="title">{{ lang==='en' ? 'Draft found' : 'Entwurf gefunden' }}</p>
               <p class="lead">
                 {{ lang==='en'
-                  ? 'Restore your last message? It was started from another entry.'
-                  : 'Letzte Nachricht wiederherstellen? Sie wurde über einen anderen Einstieg begonnen.' }}
+                  ? 'Would you like to restore the draft saved in this tab?'
+                  : 'Möchtest du den Entwurf aus diesem Tab wiederherstellen?' }}
               </p>
             </div>
-            <div class="restore-actions">
-              <button type="button" class="ghost-btn" @click="dismissRestore">{{ lang==='en' ? 'Ignore' : 'Ignorieren' }}</button>
+            <div class="restore-actions" :inert="isSubmitting">
+              <button type="button" class="ghost-btn" @click="dismissRestore">{{ lang==='en' ? 'Delete draft' : 'Entwurf löschen' }}</button>
               <button type="button" class="primary-btn" @click="applyRestore">{{ lang==='en' ? 'Restore' : 'Wiederherstellen' }}</button>
             </div>
           </div>
           <div class="grid md:grid-cols-2 gap-3">
-            <input v-model="form.name" type="text" :placeholder="lang==='en' ? 'Your name' : 'Dein Name'" class="input" name="name" autocomplete="name" required />
-            <input v-model="form.email" type="email" :placeholder="lang==='en' ? 'Email' : 'E-Mail'" class="input" name="email" autocomplete="email" required />
+            <label class="field">{{ lang === 'de' ? 'Dein Name' : 'Your name' }}
+              <input v-model="form.name" type="text" class="input" name="name" autocomplete="name" maxlength="120" :readonly="isSubmitting" required />
+            </label>
+            <label class="field">{{ lang === 'de' ? 'E-Mail-Adresse' : 'Email address' }}
+              <input v-model="form.email" type="email" class="input" name="email" autocomplete="email" maxlength="254" :readonly="isSubmitting" required />
+            </label>
           </div>
-          <input v-model="form.subject" type="text" :placeholder="lang==='en' ? 'Subject' : 'Betreff'" class="input" required />
-          <textarea v-model="form.message" :placeholder="lang==='en' ? 'Message' : 'Nachricht'" class="input min-h-32" required></textarea>
-          
+          <label class="field">{{ lang === 'de' ? 'Betreff' : 'Subject' }}
+              <input v-model="form.subject" type="text" class="input" maxlength="200" :readonly="isSubmitting" name="subject" required />
+            </label>
+          <label class="field">{{ lang === 'de' ? 'Nachricht (mindestens 5 Zeichen)' : 'Message (at least 5 characters)' }}
+              <textarea v-model="form.message" class="input min-h-32" maxlength="6000" :readonly="isSubmitting" minlength="5" name="message" required></textarea>
+            </label>
+
           <label class="text-sm text-zinc-200 flex items-center gap-2">
-            <input type="checkbox" v-model="rememberDraft" @change="!rememberDraft && clearDraft()">
+            <input type="checkbox" v-model="rememberDraft" :disabled="!!pendingRestore || isSubmitting" @change="!rememberDraft && clearDraft()">
             {{ lang === 'de' ? 'Entwurf beim Schließen in diesem Tab behalten' : 'Keep my draft in this tab when I close the form' }}
           </label>
           <a class="text-sm underline" :href="lang === 'de' ? '/datenschutz' : '/privacy'" target="_blank" rel="noopener">
             {{ lang === 'de' ? 'Wie ich deine Nachricht verarbeite' : 'How I handle your message' }}
           </a>
-          <AltchaWidget 
+          <AltchaWidget v-if="BACKEND_ACTIVE"
             ref="altchaWidget"
             :api-url="CHALLENGE_URL"
             :lang="lang"
             @verified="onAltchaVerified"
-            @error="onAltchaError"
+            @statechange="onVerificationChange"
           />
-          
-          <div v-if="submitError" class="error-message">
+
+          <div v-if="submitError" class="error-message" role="alert">
             {{ submitError }}
           </div>
-          <div v-if="submitSuccess" class="success-message">
-            {{ lang==='en' ? 'Your message has been sent successfully!' : 'Ihre Nachricht wurde erfolgreich gesendet!' }}
+          <div v-if="submitSuccess" class="success-message" role="status">
+            {{ lang==='en' ? 'Thank you. I’ve received your message.' : 'Danke, deine Nachricht ist bei mir angekommen.' }}
           </div>
-          
+
           <div class="form-actions">
-            <button type="button" class="ghost-btn" @click="handleCloseClick">{{ lang==='en' ? 'Close' : 'Schließen' }}</button>
-            <button type="submit" class="primary-btn" :disabled="isSubmitting || !altchaVerified">
-              {{ isSubmitting ? (lang==='en' ? 'Sending...' : 'Sende...') : (lang==='en' ? 'Send' : 'Senden') }}
+            <button type="button" class="ghost-btn" :disabled="isSubmitting" @click="handleCloseClick">{{ lang==='en' ? 'Close' : 'Schließen' }}</button>
+            <button type="submit" class="primary-btn" :disabled="isSubmitting || (BACKEND_ACTIVE && !altchaVerified)">
+              {{ isSubmitting ? (lang==='en' ? 'Sending…' : 'Wird gesendet…') : BACKEND_ACTIVE ? (lang==='en' ? 'Send' : 'Senden') : (lang==='en' ? 'Continue by email' : 'Weiter per E-Mail') }}
             </button>
           </div>
         </form>
       </div>
     </div>
-    
-    <BackendInProzess 
+
+    <BackendInProzess
       :show="showBackendPopup"
       :form-data="{
         name: form.name,
@@ -112,32 +120,25 @@
       :lang="lang"
       company-email="info@specialcode.de"
       @close="showBackendPopup = false"
-      @email-opened="onEmailFallbackUsed"
     />
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import AltchaWidget from '@/components/AltchaWidget.vue'
 import BackendInProzess from '@/components/BackendInProzess.vue'
-import emailDark from '@/assets/icons/email-dark.png'
 import emailLight from '@/assets/icons/email-light.png'
-import githubDark from '@/assets/icons/github-dark.svg'
 import githubLight from '@/assets/icons/github-light.svg'
-import linkedinDark from '@/assets/icons/linkedin-dark.svg'
 import linkedinLight from '@/assets/icons/linkedin-light.svg'
-import discordDark from '@/assets/icons/discord-dark.svg'
 import discordLight from '@/assets/icons/discord-light.svg'
 
-const router = useRouter()
 const props = defineProps({
   prefill: { type: Object, default: null }
 })
 const emit = defineEmits(['close'])
 const route = useRoute()
-const isDark = ref(false)
 const form = ref({ name:'', email:'', subject:'', message:'' })
 const isSubmitting = ref(false)
 const submitError = ref('')
@@ -169,8 +170,9 @@ const lang = computed(() => String(route.name).startsWith('en-') ? 'en' : 'de')
 const rememberDraft = ref(false)
 
 function saveDraft(){
+  if (pendingRestore.value) return
   if (!rememberDraft.value || !hasContent(form.value)) return clearDraft()
-  if (submitSuccess.value) return
+
   try {
     const payload = {
       source: currentSource.value || 'default',
@@ -185,7 +187,7 @@ function loadDraft(){
     const raw = sessionStorage.getItem(DRAFT_KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw)
-    if (!parsed || typeof parsed !== 'object') return null
+    if (!parsed?.data || !['name', 'email', 'subject', 'message'].every(key => typeof parsed.data[key] === 'string')) return null
     return parsed
   } catch (e) { return null }
 }
@@ -195,19 +197,8 @@ function clearDraft(){
 }
 
 function closeOverlay(){
+  if (isSubmitting.value) return
   saveDraft()
-  const p = route?.path || ''
-  if (p === '/contact' || p === '/kontakt') {
-    if (window.history.length > 1) {
-      router.back()
-    } else {
-      router.replace('/')
-    }
-  }
-  const evt = typeof Event !== 'undefined' ? new Event('close_contact_overlay') : null
-  if (evt) {
-    window.dispatchEvent(evt)
-  }
   emit('close')
 }
 
@@ -225,11 +216,11 @@ function openLink(url){
 }
 
 function handleMouseMove(event){
-  const cards = document.querySelectorAll('.card')
+  const cards = event.currentTarget.querySelectorAll('.card')
   cards.forEach(card => {
     const rect = card.getBoundingClientRect()
-    const x = event.clientX - rect.left
-    const y = event.clientY - rect.top
+    const x = (event.touches?.[0] ?? event).clientX - rect.left
+    const y = (event.touches?.[0] ?? event).clientY - rect.top
     card.style.setProperty('--xPos', `${x}px`)
     card.style.setProperty('--yPos', `${y}px`)
   })
@@ -240,39 +231,46 @@ function onAltchaVerified() {
   submitError.value = ''
 }
 
-function onAltchaError() {
-  altchaVerified.value = false
-  submitError.value = lang.value === 'en' 
-    ? 'Verification failed. Please try again.' 
-    : 'Verifizierung fehlgeschlagen. Bitte versuchen Sie es erneut.'
+function onVerificationChange(state) {
+  if (state !== 'verified') altchaVerified.value = false
 }
 
 async function submitInquiry(){
+  if (isSubmitting.value) return
   submitError.value = ''
   submitSuccess.value = false
-  
+  const en = lang.value === 'en'
+  if (!form.value.name.trim() || !form.value.subject.trim() || [...form.value.message.trim()].length < 5) {
+    submitError.value = en
+      ? 'Enter a name, a subject and a message of at least five characters.'
+      : 'Gib deinen Namen, einen Betreff und eine Nachricht mit mindestens fünf Zeichen ein.'
+    return
+  }
   if (!BACKEND_ACTIVE) {
     showBackendPopup.value = true
     return
   }
-  
+
   if (!altchaWidget.value || !altchaWidget.value.isVerified()) {
     submitError.value = lang.value === 'en'
       ? 'Please complete the verification first.'
       : 'Bitte schließe die Verifizierung zuerst ab.'
     return
   }
-  
+
   isSubmitting.value = true
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 45000)
   try{
     const altchaPayload = altchaWidget.value.getPayload()
-    
+
     const payload = {
       name: form.value.name,
       email: form.value.email,
       subject: form.value.subject,
       phone: '',
       message: form.value.message,
+      lang: lang.value,
       source: 'contact',
       service_id: null,
       altcha: altchaPayload
@@ -280,55 +278,34 @@ async function submitInquiry(){
 
     const res = await fetch(API_URL, {
       method: 'POST',
+      signal: controller.signal,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     })
-    
-    const data = await res.json()
-    
-    if (!res.ok) {
-      altchaVerified.value = false
-      altchaWidget.value?.reset()
-      if (res.status === 0 || res.status >= 500) {
-        showBackendPopup.value = true
-        return
-      }
-      throw new Error(data.error || 'Request failed: ' + res.status)
-    }
-    
-    submitSuccess.value = true
-    clearDraft()
-    setTimeout(() => {
-      resetForm()
-    }, 3000)
-  }catch(err){
-    if (String(err?.message || '').includes('Failed to fetch') || String(err?.message || '').includes('Network')) {
+
+    if (res.ok && (await res.json()).ok === true) {
+      form.value = { name:'', email:'', subject:'', message:'' }
+      submitSuccess.value = true
+      pendingRestore.value = null
+      clearDraft()
+    } else if (res.status === 429) {
+      submitError.value = en
+        ? 'Please wait ten seconds, then repeat the spam check.'
+        : 'Warte bitte zehn Sekunden und wiederhole den Spamschutz.'
+    } else if (res.status === 422) {
+      submitError.value = en
+        ? 'Check your email address and the other fields, then repeat the spam check.'
+        : 'Prüfe deine E-Mail-Adresse und die übrigen Angaben. Wiederhole dann den Spamschutz.'
+    } else {
       showBackendPopup.value = true
-      isSubmitting.value = false
-      return
     }
-    submitError.value = String(err?.message || err || 'Unknown error')
-    console.error('Submit failed', err)
-  }finally{
+  } catch {
+    showBackendPopup.value = true
+  } finally {
+    clearTimeout(timeout)
+    altchaVerified.value = false
+    altchaWidget.value?.reset()
     isSubmitting.value = false
-  }
-}
-
-function onEmailFallbackUsed() {
-  setTimeout(() => {
-    resetForm()
-  }, 1000)
-}
-
-function resetForm(){ 
-  form.value = { name:'', email:'', subject:'', message:'' }
-  altchaVerified.value = false
-  submitSuccess.value = false
-  submitError.value = ''
-  clearDraft()
-  pendingRestore.value = null
-  if (altchaWidget.value) {
-    altchaWidget.value.reset()
   }
 }
 
@@ -336,14 +313,14 @@ function hasContent(data){
   return Object.values(data || {}).some(v => String(v || '').trim().length > 0)
 }
 
-function applyPrefill(pref, preserveMessage = false){
+function applyPrefill(pref){
   if (!pref) return
   form.value = {
     ...form.value,
     name: pref.name ?? form.value.name,
     email: pref.email ?? form.value.email,
     subject: pref.subject ?? form.value.subject,
-    message: preserveMessage ? form.value.message : (pref.message ?? form.value.message)
+    message: pref.message ?? form.value.message
   }
 }
 
@@ -352,16 +329,9 @@ watch(() => props.prefill, (val) => {
   currentSource.value = incomingSource
   const stored = loadDraft()
   const hasDraft = stored?.data && hasContent(stored.data)
-  rememberDraft.value = !!hasDraft
-  const sameSource = (stored?.source || 'default') === incomingSource
-  if (sameSource && hasDraft){
-    form.value = { ...form.value, ...stored.data }
-    applyPrefill(val, true)
-    pendingRestore.value = { data: stored.data, source: stored.source || 'default' }
-  } else {
-    applyPrefill(val, false)
-    pendingRestore.value = hasDraft ? { data: stored.data, source: stored.source || 'default' } : null
-  }
+  rememberDraft.value = false
+  applyPrefill(val)
+  pendingRestore.value = hasDraft ? stored : null
 }, { immediate: true })
 
 function handleCloseClick(){
@@ -369,18 +339,23 @@ function handleCloseClick(){
 }
 
 function applyRestore(){
+  submitError.value = ''
   if (pendingRestore.value?.data){
-    form.value = { ...form.value, ...pendingRestore.value.data }
+    applyPrefill(pendingRestore.value.data)
+    currentSource.value = pendingRestore.value.source
+    rememberDraft.value = true
   }
   pendingRestore.value = null
 }
 
 function dismissRestore(){
+  submitError.value = ''
+  clearDraft()
   pendingRestore.value = null
 }
 
 function onKeydown(e) {
-  if (e.key === 'Escape') {
+  if (e.key === 'Escape' && !showBackendPopup.value) {
     closeOverlay()
   }
 }
@@ -616,112 +591,6 @@ onBeforeUnmount(() => {
     width: 32px; height: 32px;
   }
 }
-.icon{
-  width: clamp(22px, 4vw, 32px);
-  height: auto;
-  object-fit: contain;
-}
-.form-grid{
-  display: grid;
-  gap: 12px;
-}
-.input{
-  width:100%;
-  color:#fff;
-  background: rgba(255,255,255,.08);
-  border:1px solid rgba(255,255,255,.18);
-  border-radius: 12px;
-  padding: 12px 14px;
-  outline:none;
-  font-size: 16px;
-}
-.input:focus{
-  border-color: rgba(255,255,255,.36);
-}
-.form-actions{
-  display:flex;
-  gap:10px;
-  justify-content:flex-end;
-  flex-wrap: wrap;
-}
-.ghost-btn,
-.primary-btn{
-  border-radius: 10px;
-  padding: 10px 16px;
-  border:1px solid transparent;
-  font-weight:600;
-  cursor:pointer;
-  transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
-}
-.ghost-btn{
-  background: rgba(255,255,255,.08);
-  border-color: rgba(255,255,255,.18);
-  color:#e7f4f7;
-}
-.ghost-btn:hover,
-.ghost-btn:focus-visible{
-  border-color: rgba(255,255,255,.32);
-}
-.primary-btn{
-  background: linear-gradient(
-    135deg,
-    rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .9),
-    rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .9)
-  );
-  color: var(--accent-text, #031019);
-  box-shadow: 0 12px 30px rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .25);
-}
-.primary-btn:disabled{
-  opacity:.6;
-  cursor:not-allowed;
-  box-shadow:none;
-}
-.primary-btn:not(:disabled):hover,
-.primary-btn:not(:disabled):focus-visible{
-  transform: translateY(-1px);
-  box-shadow: 0 18px 40px rgba(0,0,0,.25);
-}
-.error-message{
-  padding:10px 12px;
-  background: rgba(239,68,68,.12);
-  border:1px solid rgba(239,68,68,.32);
-  border-radius:8px;
-  color:#ef4444;
-  font-size:14px;
-  margin-top:4px;
-}
-.success-message{
-  padding:10px 12px;
-  background: rgba(34,197,94,.12);
-  border:1px solid rgba(34,197,94,.32);
-  border-radius:8px;
-  color:#22c55e;
-  font-size:14px;
-  margin-top:4px;
-}
-@media (max-width: 640px){
-  .contact-modal{
-    width: 95vw;
-    max-height: calc(100dvh - 18px);
-    padding: 16px;
-    border-radius: 18px;
-    margin-top: 6px;
-  }
-  .contact-overlay{
-    padding: 10px;
-    align-items: flex-start;
-  }
-  .form-actions{
-    justify-content: flex-start;
-  }
-  .contact-top{
-    position: sticky;
-    top: 0;
-    padding-bottom: 6px;
-    background: linear-gradient(180deg, rgba(18,28,42,.95), rgba(18,28,42,.75));
-    z-index: 2;
-  }
-}
 @media (min-width: 1024px){
   .contact-modal{
     width: min(90vw, 900px);
@@ -752,7 +621,9 @@ onBeforeUnmount(() => {
   height: auto;
   object-fit: contain;
 }
+.field { display:grid; gap:4px; font-size:.875rem; min-width:0 }
 .form-grid{
+  grid-template-columns:minmax(0,1fr);
   display: grid;
   gap: 12px;
 }
@@ -763,7 +634,7 @@ onBeforeUnmount(() => {
   border:1px solid rgba(255,255,255,.18);
   border-radius: 12px;
   padding: 12px 14px;
-  outline:none;
+  outline-offset:2px;
   font-size: 16px;
 }
 .input:focus{
@@ -817,7 +688,7 @@ onBeforeUnmount(() => {
   background: rgba(239,68,68,.12);
   border:1px solid rgba(239,68,68,.32);
   border-radius:8px;
-  color:#ef4444;
+  color:#ffb5b5;
   font-size:14px;
   margin-top:4px;
 }
@@ -826,7 +697,7 @@ onBeforeUnmount(() => {
   background: rgba(34,197,94,.12);
   border:1px solid rgba(34,197,94,.32);
   border-radius:8px;
-  color:#22c55e;
+  color:#99f5bc;
   font-size:14px;
   margin-top:4px;
 }

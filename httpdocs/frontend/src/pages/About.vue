@@ -1,7 +1,7 @@
 <template>
   <section class="page-bottom-gap">
     <h1 class="text-white text-2xl font-semibold">
-      {{ lang === 'en' ? "Hi, I'm" : 'Hi, ich bin' }} <span ref="twRef" class="typewriter-text"></span>
+      {{ lang === 'en' ? "Hi, I'm" : 'Hi, ich bin' }} <span class="sr-only">Cedric Arnhold</span><span aria-hidden="true" ref="twRef" class="typewriter-text"></span>
     </h1>
     <div class="mt-6 grid md:grid-cols-3 gap-6">
       <div class="glass-card md:col-span-2 p-6 text-center">
@@ -19,7 +19,7 @@
           </template>
           <template v-else>
             <p class="text-left">
-              I’m Cedric Arnhold, I’m {{ age }} and I work in IT systems integration at Biobank Tübingen. I graduated from HTW Berlin with a Bachelor of Science in Business Informatics in October 2026. During my studies I worked in security consulting at <a href="https://netz23.de" target="_blank" rel="noopener" class="accent-link">netz23</a>.
+              I’m Cedric Arnhold. I’m {{ age }} and I work in IT systems integration at Biobank Tübingen. I graduated from HTW Berlin with a Bachelor of Science in Business Informatics in October 2026. During my studies I worked in security consulting at <a href="https://netz23.de" target="_blank" rel="noopener" class="accent-link">netz23</a>.
             </p>
             <p class="text-left">
               I like finding out why people have to enter the same information twice. For my thesis, I followed a metalworking business through the process of ordering materials. I built a prototype in n8n that compares quotes and flags missing information for someone to review.
@@ -31,13 +31,13 @@
         </div>
       </div>
       <div class="glass-card p-6 flex items-center justify-center">
-        <img src="@/assets/Pictures/web/me.webp" alt="Cedric" class="about-me" />
+        <img src="@/assets/Pictures/web/me.webp" alt="Cedric Arnhold" class="about-me" />
       </div>
     </div>
 
     <!-- Skills Cloud -->
     <div class="skills-cloud glass-card mt-8 p-4 relative overflow-hidden">
-      <h3 class="text-white font-medium mb-3">{{ lang === 'en' ? 'My Skills' : 'Meine Fähigkeiten' }}</h3>
+      <h2 class="text-white font-medium mb-3">{{ lang === 'en' ? 'My skills' : 'Meine Fähigkeiten' }}</h2>
       <div class="skill-field" ref="skillField">
         <span v-for="skill in skills" :key="skill.name" class="skill" :style="skill.style">{{ skill.name }}</span>
       </div>
@@ -45,7 +45,7 @@
 
     <!-- Timeline -->
     <div class="timeline mt-12">
-      <h3 class="text-white font-medium mb-4">{{ lang === 'en' ? 'Resume' : 'Mein Lebenslauf' }}</h3>
+      <h2 class="text-white font-medium mb-4">{{ lang === 'en' ? 'My CV' : 'Mein Lebenslauf' }}</h2>
       <ul>
         <li v-for="(ev, index) in events" :key="index">
           <div>
@@ -112,18 +112,8 @@ onMounted(() => {
 })
 onUnmounted(() => sizeObserver?.disconnect())
 
-// Determine language: prefer route name prefix, else localStorage('preferred_lang'), fallback 'en'
 const route = useRoute()
-const lang = computed(() => {
-  const n = String(route.name || '')
-  if (n.startsWith('de-')) return 'de'
-  if (n.startsWith('en-')) return 'en'
-  try {
-    const pref = localStorage.getItem('preferred_lang')
-    if (pref === 'de' || pref === 'en') return pref
-  } catch (e) {}
-  return 'en'
-})
+const lang = computed(() => String(route.name).startsWith('en-') ? 'en' : 'de')
 
 const eventsDe = [
   {
@@ -146,32 +136,32 @@ const eventsDe = [
   },
   {
     year: 2024,
-    title: 'Praktikum BMDV Abteilung Z33',
-    description: '3,5-monatiges Fachpraktikum im IT-Bereich. Schwerpunkt: Server-Betrieb und Infrastruktur-Management.',
+    title: 'Praktikum beim BMDV, Abteilung Z33',
+    description: 'Von Dezember 2024 bis März 2025 habe ich dreieinhalb Monate lang beim Betrieb von Servern und der IT-Infrastruktur mitgearbeitet.',
     tags: ['Windows Server', 'Active Directory', 'Netzwerk & Monitoring', 'Scripting', 'Dokumentation', 'Ticketsystem']
   },
   {
     year: 2022,
     title: 'Werkstudent bei Kaufland',
-    description: 'Zwei Jahre als Werkstudent tätig. Erfahrungen in Prozessoptimierung und Kundenbetreuung.',
+    description: 'Von Juni 2022 bis August 2024 habe ich Kunden betreut und an der Verbesserung von Abläufen mitgearbeitet.',
     tags: ['Prozessoptimierung', 'Kundenservice', 'Teamarbeit', 'Zuverlässigkeit']
   },
   {
     year: 2022,
-    title: 'Abitur Ernst-Haeckel-Schule',
-    description: 'Abschluss mit 2,8 im Mathe-Geschichte Profil. Grundlagen für technisches Studium gelegt.',
+    title: 'Abitur an der Ernst-Haeckel-Schule',
+    description: 'Ich habe mein Abitur mit den Schwerpunkten Mathematik und Geschichte und der Note 2,8 abgeschlossen.',
     tags: ['Mathematik', 'Analytisches Denken', 'Präsentation', 'Zeitmanagement']
   },
   {
     year: 2018,
-    title: 'Praktikum Finanzamt Marzahn-Hellersdorf',
-    description: 'Einblicke in Bürotätigkeiten und Verhandlungsführung. Erste Berufserfahrungen gesammelt.',
+    title: 'Praktikum beim Finanzamt Marzahn-Hellersdorf',
+    description: 'Während des Praktikums habe ich die Büroarbeit und die Verhandlungsführung im Finanzamt kennengelernt.',
     tags: ['Aktenbearbeitung', 'Büroorganisation', 'Kommunikation', 'Sorgfalt']
   },
   {
     year: 2016,
-    title: 'Praktikum Dr. Albrecht & Plogmaker',
-    description: 'Fünf freiwillige Praktika in Steuerberatung. Tiefe Einblicke in Beratungsprozesse erhalten.',
+    title: 'Praktika bei Dr. Albrecht & Plogmaker',
+    description: 'In fünf freiwilligen Praktika habe ich erlebt, wie die Steuerberatung ihre Mandanten betreut.',
     tags: ['Buchhaltung', 'Belegprüfung', 'DATEV-Einblicke', 'Mandantenkommunikation']
   }
 ]
@@ -197,19 +187,19 @@ const eventsEn = [
   {
     year: 2024,
     title: 'Mandatory Internship – BMDV (Dept. Z33)',
-    description: 'Dec 2024 – Mar 2025 | Practical work in operating servers & IT infrastructure; first experience in system administration.',
+    description: 'From December 2024 to March 2025, I helped maintain servers and IT infrastructure.',
     tags: ['Windows Server', 'Active Directory', 'Networking & Monitoring', 'Scripting', 'Documentation', 'Ticketing']
   },
   {
     year: 2022,
     title: 'Working Student at Kaufland',
-    description: 'June 2022 – August 2024.',
+    description: 'From June 2022 to August 2024, I worked in customer service and helped improve day-to-day processes.',
     tags: ['Process Optimisation', 'Customer Service', 'Teamwork', 'Reliability']
   },
   {
     year: 2022,
-    title: 'A‑levels (Abitur)',
-    description: 'Ernst‑Haeckel‑School Berlin | Final grade 2.8 (Math/History).',
+    title: 'Abitur at Ernst-Haeckel-Schule, Berlin',
+    description: 'I focused on maths and history and graduated with a final grade of 2.8.',
     tags: ['Mathematics', 'Analytical Thinking', 'Presentation', 'Time Management']
   },
   {
@@ -232,9 +222,9 @@ onMounted(() => {
     twRef.value.textContent = 'Cedric Arnhold'
     return
   }
-  const words = lang.value === 'en'
+  const words = computed(() => lang.value === 'en'
     ? ['DEVELOPER', 'DESIGNER', 'TECH-FREAK']
-    : ['ENTWICKLER', 'DESIGNER', 'TECH-FREAK']
+    : ['ENTWICKLER', 'DESIGNER', 'TECH-FREAK'])
   const speed = 100
   const pauseAfterWord = 1000
   const eraseSpeed = 50
@@ -246,8 +236,8 @@ onMounted(() => {
   function typeWriter(){
     const el = twRef.value
     if (!el) return
-    if (charIndex < words[textIndex].length){
-      el.textContent += words[textIndex].charAt(charIndex)
+    if (charIndex < words.value[textIndex].length){
+      el.textContent += words.value[textIndex].charAt(charIndex)
       charIndex++
       timerId = setTimeout(typeWriter, speed)
     } else {
@@ -261,7 +251,7 @@ onMounted(() => {
       el.textContent = el.textContent.slice(0,-1)
       timerId = setTimeout(eraseText, eraseSpeed)
     } else {
-      textIndex = (textIndex + 1) % words.length
+      textIndex = (textIndex + 1) % words.value.length
       charIndex = 0
       timerId = setTimeout(typeWriter, pauseBeforeType)
     }
@@ -337,7 +327,7 @@ h1.text-2xl { font-size: 1.5rem; line-height: 2rem; padding-top: 2rem; }
 @media (max-width: 640px){ h1.text-2xl { text-align: center; } }
 
 /* Accent-highlighted inline links (readable and on-brand) */
-.accent-link{ color: var(--accent-label, var(--accent-raw)); }
+.accent-link{ text-decoration:underline; text-underline-offset:.15em; color: var(--accent-label, var(--accent-raw)); }
 
 /* OLD TIMELINE BEHAVIOR, adapted */
 .timeline ul { margin:0; padding:0 }

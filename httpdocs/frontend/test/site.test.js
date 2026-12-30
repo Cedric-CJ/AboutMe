@@ -144,3 +144,58 @@ test('both legal notices carry the current address', () => {
     assert.match(source, /72108 Rottenburg/)
   }
 })
+
+test('both blog languages reference the same local media with accessible names', () => {
+  const posts = ['De', 'Eng'].map(lang =>
+    JSON.parse(readFileSync(new URL('../src/data/Blogs' + lang + '.json', import.meta.url))))
+  const media = list => list.flatMap(post => post.sections.map(section => {
+    const file = section.image || section.video
+    assert.match(file, /^\.\/Blog\/[^/]+\.(jpg|mp4)$/)
+    assert.ok(section.alt?.trim(), file)
+    assert.ok(statSync(new URL('../public/' + file, import.meta.url)).size > 0)
+    return [post.id, file]
+  }))
+  assert.deepEqual(media(posts[0]), media(posts[1]))
+})
+
+test('the public portrait carries no camera or XMP metadata', () => {
+  const photo = readFileSync(new URL('../public/Blog/Me.jpg', import.meta.url))
+  assert.ok(!photo.includes('Exif\0\0') && !photo.includes('http://ns.adobe.com/xap/'))
+})
+
+test('gallery connections are listed in both CSP and the privacy notice', () => {
+  const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8')
+  const gallery = read('src/components/gallery/SlideGallery.vue')
+  const notice = read('src/pages/Privacy.vue')
+  const csp = read('public/.htaccess').match(/connect-src ([^"]+)/)[1]
+  assert.deepEqual(csp.split(' '), ["'self'", 'https://www.wikidata.org', 'https://api.frankfurter.dev'])
+  for (const host of ['wikidata', 'frankfurter']) {
+    assert.ok(gallery.includes(host) && notice.toLowerCase().includes(host))
+  }
+  for (const source of [gallery, notice]) assert.doesNotMatch(source, /exchangerate\.host|frankfurter\.app/)
+  assert.match(gallery, /Fürstlich Drehna.*Q1483579/)
+})
+
+test('legal pages have localised metadata and allow crawlers to read noindex', async t => {
+  const { updateMetadata } = await import('../src/router/metadata.js')
+  const desc = {}
+  const tags = []
+  globalThis.document = {
+    documentElement: {},
+    querySelector: () => desc,
+    createElement: () => ({}),
+    head: { querySelectorAll: () => [], append: el => tags.push(el) }
+  }
+  t.after(() => { delete globalThis.document })
+  const robots = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8')
+  const titles = new Set()
+  for (const name of ['de-impressum', 'de-datenschutz', 'en-publisher', 'en-privacy']) {
+    updateMetadata({ name })
+    assert.equal(document.documentElement.lang, name.slice(0, 2))
+    assert.ok(desc.content.length > 10)
+    assert.equal(tags.pop().content, 'noindex')
+    assert.ok(!robots.includes('Disallow: /' + name.slice(3)))
+    titles.add(document.title)
+  }
+  assert.equal(titles.size, 4)
+})

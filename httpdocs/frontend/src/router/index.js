@@ -33,7 +33,7 @@ const routes = [
 
   // Unknown routes go to root, but valid subpages remain on refresh
   { path: '/:pathMatch(.*)*', redirect: '/' },
-  { path: '/test', name: 'test', component: () => import('../components/NorthernLights.vue') },
+  ...(import.meta.env.DEV ? [{ path: '/test', name: 'test', component: () => import('../components/NorthernLights.vue') }] : []),
 ]
 
 const router = createRouter({
@@ -53,15 +53,15 @@ router.afterEach((to, from, failure) => {
 
 // Preserve old bookmarks. Legal information is always directly accessible.
 const legalPaths = ['/impressum', '/datenschutz', '/privacy', '/publisher']
-const contactPaths = ['/contact', '/kontakt']
+const contactRoutes = ['en-contact', 'de-contact']
 router.beforeEach((to, from, next) => {
   try {
     // Turn contact routes into overlay instead of a standalone page
-    if (contactPaths.includes(to.path)) {
+    if (contactRoutes.includes(to.name)) {
       const open = () => window.dispatchEvent(new CustomEvent('open_contact_overlay'))
       if (!from || !from.name) {
         router.isReady().then(open)
-        return next({ path: to.path === '/contact' ? '/en' : '/', replace: true })
+        return next({ path: to.name === 'en-contact' ? '/en' : '/', replace: true })
       }
       open()
       return next(false) // stay on current page, just open overlay

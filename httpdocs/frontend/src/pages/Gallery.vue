@@ -48,12 +48,12 @@ const groups = computed(() => {
     { title: en ? 'Photo collections' : 'Bildserien', items: [
       item('Hover', 'Ribe', 'Hover', en ? 'Places and nature' : 'Orte und Natur'),
       item('Masonry', 'Himmel', 'Masonry', en ? 'Open a photo' : 'Fotos vergrößern'),
-      item('Thumbnail', 'Berge', en ? 'Slideshow' : 'Diashow', en ? 'From sea to peaks' : 'Vom Meer ins Gebirge'),
-      item('Vergleich', 'Mond1', en ? 'Comparison' : 'Vergleich', en ? 'Slide between moons' : 'Mondbilder vergleichen')
+      item('Thumbnail', 'Berge', en ? 'Slideshow' : 'Diashow', en ? 'From the sea to the mountains' : 'Vom Meer ins Gebirge'),
+      item('Vergleich', 'Mond1', en ? 'Comparison' : 'Vergleich', en ? 'Compare photos of the Moon' : 'Mondbilder vergleichen')
     ] },
     { title: en ? 'Interactive galleries' : 'Interaktive Galerien', items: [
       item('SlideGallery', 'Alanya', en ? 'Cities' : 'Städte', en ? 'Explore four places' : 'Vier Orte entdecken'),
-      item('CardGallery', 'Tokyostore', en ? 'Cards' : 'Karten', en ? 'Unfold landscapes' : 'Landschaften aufklappen'),
+      item('CardGallery', 'Tokyostore', en ? 'Cards' : 'Karten', en ? 'Explore landscapes' : 'Landschaften aufklappen'),
       item('GridGallery', 'Schloss_Fürstlich_Drehna', en ? 'Grid' : 'Raster', en ? 'Nine animal portraits' : 'Neun Tierporträts'),
       item('BoxGallery', 'Side', en ? 'Boxes' : 'Boxen', en ? 'Zoom into details' : 'Details heranzoomen')
     ] }
@@ -74,7 +74,7 @@ function reset() {
 <style scoped>
 .gallery-page { padding: clamp(.5rem, 3vw, 2rem) 0 }
 h1 { font-size: clamp(2rem,4vw,3rem); font-weight: 750 }
-h2 { font-size: 1.15rem; color: var(--accent-raw); font-weight: 600; margin: 1.75rem 0 .8rem }
+h2 { font-size: 1.15rem; color: var(--accent-label); font-weight: 600; margin: 1.75rem 0 .8rem }
 .gallery-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(.65rem,1.5vw,1.25rem) }
 .preview { position: relative; border-radius: 16px; overflow: hidden; background: #101f2a; border: 1px solid #ffffff33; text-align: left; min-height: 12rem; aspect-ratio: 1.25; width: 100% }
 .preview picture, .caption { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }

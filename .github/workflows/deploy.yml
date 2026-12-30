@@ -28,7 +28,15 @@ jobs:
         run: npm ci
         working-directory: ./httpdocs/frontend
 
-      - name: Verify seasonal dates and site links
+      - name: Check PHP sources and locked packages
+        run: |
+          find app httpdocs/api -name '*.php' -print0 | xargs -0 -n1 php -l
+          composer --working-dir=app validate --no-check-publish
+          composer --working-dir=app audit --locked
+          npm --prefix httpdocs/frontend audit --audit-level=high
+        working-directory: .
+
+      - name: Verify site behaviour and links
         run: node --test
         working-directory: ./httpdocs/frontend
 
@@ -46,30 +54,16 @@ jobs:
           mkdir -p webroot
 
           # Frontend build output
-          rsync -a --delete ./httpdocs/frontend/dist-ftp/ ./webroot/
+          rsync -a --delete --exclude '/Blog/Vespa.gif' ./httpdocs/frontend/dist-ftp/ ./webroot/
 
           # Public API scripts
           mkdir -p ./webroot/api
           rsync -a --delete ./httpdocs/api/ ./webroot/api/
 
-          # Backend helper files (exclude secrets)
-          mkdir -p ./webroot/app
-          rsync -a --delete \
-            --exclude 'logs/' \
-            --exclude 'logs/*' \
-            --exclude '.git/' \
-            --exclude '.gitignore' \
-            --exclude '.env' \
-            --exclude '.env.*' \
-            --exclude '*.env' \
-            --exclude '*.env.*' \
-            --exclude '.venv/' \
-            --exclude '.venv/*' \
-            --exclude '*.ven' \
-            --exclude '*.venv' \
-            --exclude 'secure-config/' \
-            --exclude 'secure-config/*' \
-            ./app/ ./webroot/app/
+          # Only runtime dependencies and the two active security helpers belong in the webroot.
+          mkdir -p ./webroot/app/security
+          cp ./app/security/{altcha,submissions}.php ./webroot/app/security/
+          rsync -a --delete ./app/vendor/ ./webroot/app/vendor/
 
           test -s ./webroot/.htaccess
           # Only ship required PHP runtime files and no development metadata.

@@ -177,7 +177,7 @@ html { overflow-x: clip; }
   color: rgba(var(--accent-rgb, var(--accent-rgb-default)), 1);
 }
 
-:focus-visible { outline: 3px solid var(--accent-raw); outline-offset: 3px }
+:focus-visible { outline: 3px solid var(--accent-label); outline-offset: 3px }
 main:focus { outline: none }
 html:has(dialog[open],.contact-overlay) { overflow: hidden }
 .app-root.halloween { --season-glow: #9c58f052 }
@@ -284,7 +284,7 @@ credit: https://codepen.io/ethankenneth/pen/powbjOx */
   font-size: 50vmin;
   line-height: 1;
   filter: drop-shadow(0 10px 20px rgba(0,0,0,.45));
-  opacity: .25;
+  opacity: .15;
 }
 
 @media (prefers-reduced-motion: reduce) {

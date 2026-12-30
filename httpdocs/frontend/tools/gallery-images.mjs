@@ -1,6 +1,6 @@
 // Offline conversion only. The site and CI build use the checked-in assets.
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, renameSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, renameSync } from 'node:fs'
 import { join, parse } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -34,9 +34,8 @@ try {
       execFileSync('avifenc', ['-j', '4', '-s', '6', '-q', thumb ? '48' : '59', '-y', '420',
         '--creation-time', '1', '--modification-time', '1', png, join(temp, 'photo.avif')])
       renameSync(join(temp, 'photo.avif'), target + '.avif')
-      if (!existsSync(target + '.webp')) {
-        execFileSync('magick', [png, '-quality', thumb ? '72' : '82', '-strip', target + '.webp'])
-      }
+      execFileSync('magick', [png, '-quality', thumb ? '72' : '82', '-strip', join(temp, 'photo.webp')])
+      renameSync(join(temp, 'photo.webp'), target + '.webp')
     }
     console.log(name)
   }

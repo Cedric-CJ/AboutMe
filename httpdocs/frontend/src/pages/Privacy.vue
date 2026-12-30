@@ -35,7 +35,7 @@
         @touchmove="setSpotlight"
       >
         <p class="text-cyan-200 text-sm font-mono">{{ card.kicker }}</p>
-        <h3 class="text-white text-xl font-semibold leading-tight">{{ card.title }}</h3>
+        <h2 class="text-white text-xl font-semibold leading-tight">{{ card.title }}</h2>
         <p class="text-sm text-zinc-200 leading-relaxed whitespace-pre-line">{{ card.body }}</p>
       </article>
     </div>
@@ -93,7 +93,7 @@
     <div class="glass-card p-6 md:p-8">
       <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
         <div>
-          <h3 class="text-white text-xl font-semibold">{{ copy.meta.title }}</h3>
+          <h2 class="text-white text-xl font-semibold">{{ copy.meta.title }}</h2>
           <p class="text-zinc-300">{{ copy.meta.desc }}</p>
         </div>
         <p class="text-sm text-zinc-400">{{ copy.meta.updated }} {{ formattedDate }}</p>
@@ -129,20 +129,11 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 const route = useRoute()
-const lang = computed(() => {
-  const n = String(route.name || '')
-  if (n.startsWith('de-')) return 'de'
-  if (n.startsWith('en-')) return 'en'
-  try {
-    const pref = localStorage.getItem('preferred_lang')
-    if (pref === 'de' || pref === 'en') return pref
-  } catch (e) {}
-  return 'de'
-})
+const lang = computed(() => String(route.name).startsWith('en-') ? 'en' : 'de')
 
 const emailAddress = 'info@specialcode.de'
 
-const formattedDate = computed(() => lang.value === 'en' ? '17 December 2026' : '17. Dezember 2026')
+const formattedDate = computed(() => lang.value === 'en' ? '30 December 2026' : '30. Dezember 2026')
 const copy = computed(() => {
   const t = (de, en) => lang.value === 'en' ? en : de
   return {
@@ -170,7 +161,7 @@ const copy = computed(() => {
         title: t('Kontaktformular und E-Mail', 'Contact form and email'),
         paragraphs: [
           t('Im Formular brauche ich Name, E-Mail-Adresse, Betreff und Nachricht, damit ich deine Anfrage zuordnen und beantworten kann. Ohne diese Angaben lässt sich das Formular nicht absenden. Du kannst mir auch direkt schreiben.', 'The form requires your name, email, subject and message so I can identify and answer your enquiry. You can also email me directly.'),
-          t('Mein Mailanbieter verarbeitet die Nachricht für die Zustellung und die Eingangsbestätigung. Bei konkreten Anfragen zu einem möglichen Vertrag mit dir gilt Art. 6 Abs. 1 lit. b DSGVO. Sonstige Anfragen beantworte ich aus berechtigtem Interesse an der Kommunikation nach lit. f. Ich lösche die Korrespondenz nach Abschluss der Anfrage, sobald keine gesetzlichen Aufbewahrungspflichten oder konkreten Rechtsansprüche mehr entgegenstehen.', 'My mail provider handles delivery and confirmation. Article 6(1)(b) GDPR applies to steps you request towards a contract with you. For other correspondence my legitimate interest in responding applies under point (f). I delete messages after the matter is resolved, subject to statutory retention and specific legal claims.')
+          t('Mein E-Mail-Anbieter verarbeitet die Nachricht für die Zustellung und die Eingangsbestätigung. Bei konkreten Anfragen zu einem möglichen Vertrag mit dir gilt Art. 6 Abs. 1 lit. b DSGVO. Sonstige Anfragen beantworte ich aus berechtigtem Interesse an der Kommunikation nach lit. f. Ich lösche die Korrespondenz nach Abschluss der Anfrage, sobald keine gesetzlichen Aufbewahrungspflichten oder konkreten Rechtsansprüche mehr entgegenstehen.', 'My mail provider handles delivery and confirmation. Article 6(1)(b) GDPR applies to steps you request towards a contract with you. For other correspondence my legitimate interest in responding applies under point (f). I delete messages after the matter is resolved, subject to statutory retention and specific legal claims.')
         ]
       },
       {
@@ -191,15 +182,19 @@ const copy = computed(() => {
       {
         title: t('Städtegalerie und externe Links', 'City gallery and external links'),
         paragraphs: [
-          t('Die Ortsbilder und Grunddaten liegen auf meinem Server. Erst mit „Externe Ortsdaten und Kurse laden“ fragt dein Browser Wikidata und je nach Währung exchangerate.host und gegebenenfalls Frankfurter ab. Dabei erhalten die Anbieter deine IP-Adresse, technische Anfragedaten und den abgefragten Ort oder die Währung. Es geht um die abgebildete Stadt, nicht um deinen Standort.', 'Photos and basic city information are local. Only “Load external city data and rates” requests Wikidata and, depending on currency, exchangerate.host and possibly Frankfurter. They receive your IP address, technical request data and the requested city or currency. Your own location is not requested.'),
+          t('Die Ortsbilder und Grunddaten liegen auf meinem Server. Erst mit „Externe Ortsdaten und Kurse laden“ fragt dein Browser Wikidata und bei Fremdwährungen Frankfurter ab. Dabei erhalten die Anbieter deine IP-Adresse, technische Anfragedaten und den abgefragten Ort oder die Währung. Es geht um die abgebildete Stadt, nicht um deinen Standort.', 'Photos and basic city information are local. Only “Load external city data and rates” requests Wikidata and, for non-euro currencies, Frankfurter. They receive your IP address, technical request data and the requested city or currency. Your own location is not requested.'),
           t('Mein berechtigtes Interesse nach Art. 6 Abs. 1 lit. f DSGVO ist die Anzeige der angeforderten Zusatzinformationen. Die Daten bleiben in der geöffneten Galerie. Anbieter können Anfragen außerhalb des EWR, insbesondere in den USA, verarbeiten. Für ihre eigene Speicherung gelten die Hinweise der jeweiligen Anbieter. Externe Links öffnen die verlinkte Seite erst beim Anklicken.', 'My legitimate interest under Article 6(1)(f) GDPR is to display the requested details. The results stay in the open gallery. Providers may process requests outside the EEA, including in the US. Their notices describe their own retention. External links open only when clicked.')
         ],
-        actions: [{label:'Wikimedia',href:'https://foundation.wikimedia.org/wiki/Policy:Privacy_policy'}, {label:'exchangerate.host',href:'https://exchangerate.host/privacy'}, {label:'Frankfurter',href:'https://frankfurter.dev/'}]
+        actions: [{label:'Wikimedia',href:'https://foundation.wikimedia.org/wiki/Policy:Privacy_policy'}, {label:'Frankfurter',href:'https://frankfurter.dev/'}]
       },
       {
-        title: t('Auskunft und Widerspruch', 'Access and objection'),
+        title: t('Deine Rechte', 'Your rights'),
         paragraphs: [
-          t('Du kannst Auskunft und Berichtigung verlangen. Unter den gesetzlichen Voraussetzungen hast du Anspruch auf Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit. Schreib mir dafür an info@specialcode.de.', 'You can ask for access and correction. Subject to the legal conditions, you can request deletion, restriction and portability. Email info@specialcode.de.'),
+          t('Du kannst Auskunft und Berichtigung verlangen. Unter den gesetzlichen Voraussetzungen hast du Anspruch auf Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit. Schreib mir dafür an info@specialcode.de.', 'You can ask for access and correction. Subject to the legal conditions, you can request deletion, restriction and portability. Email info@specialcode.de.')]
+      },
+      {
+        title: t('Dein Widerspruchsrecht', 'Your right to object'),
+        paragraphs: [
           t('Bei Verarbeitung aufgrund berechtigter Interessen kannst du aus Gründen deiner besonderen Situation jederzeit widersprechen (Art. 21 DSGVO). Dann endet die Verarbeitung, sofern keine zwingenden überwiegenden Gründe oder Gründe zur Geltendmachung, Ausübung oder Verteidigung von Rechtsansprüchen vorliegen.', 'You may object at any time on grounds relating to your particular situation where processing relies on legitimate interests (Article 21 GDPR). Processing then stops unless compelling overriding grounds or legal claims justify continuing.')
         ]
       },
@@ -218,7 +213,7 @@ const copy = computed(() => {
       title: t('Kontakt und Quellcode', 'Contact and source code'), desc: t('Fragen zum Datenschutz beantworte ich gern.', 'Get in touch with privacy questions.'),
       updated: t('Stand', 'Updated'),
       contact: { title: t('Verantwortlicher', 'Controller'), phone: '+49 1578 5550053' },
-      openSource: { title: 'Open Source', body: t('Hier findest du den Quellcode der Website.', 'View the source code for this site.') }
+      openSource: { title: 'GitHub', body: t('Hier findest du den Quellcode der Website.', 'View the source code for this site.') }
     }
   }
 })
@@ -227,8 +222,8 @@ function setSpotlight(e){
   const el = e.currentTarget
   if (!el) return
   const rect = el.getBoundingClientRect()
-  const x = e.clientX - rect.left
-  const y = e.clientY - rect.top
+  const x = (e.touches?.[0] ?? e).clientX - rect.left
+  const y = (e.touches?.[0] ?? e).clientY - rect.top
   el.style.setProperty('--x', `${x}px`)
   el.style.setProperty('--y', `${y}px`)
 }

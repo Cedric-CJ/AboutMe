@@ -6,7 +6,8 @@
           @click="select(i)" @dragstart="startDrag(i, $event)" @dragend="endDrag">
           <GalleryPhoto :name="image.name" :alt="image.title" />
         </button>
-        <a class="source-badge" :href="image.link" target="_blank" rel="noopener noreferrer">
+        <span v-if="i === 1" class="source-badge">luckwlt.com</span>
+        <a v-else class="source-badge" :href="image.link" target="_blank" rel="noopener noreferrer">
           {{ english ? 'Source' : 'Quelle' }} ↗
         </a>
       </div>
@@ -20,7 +21,7 @@
         </div>
       </div>
       <div v-else class="comparison-section">
-        <h3>{{ english ? 'Before/After Comparison' : 'Vorher/Nachher Vergleich' }}</h3>
+        <h3>{{ english ? 'Compare photos of the Moon' : 'Mondbilder vergleichen' }}</h3>
         <div class="comparison-frame">
           <div class="comparison-container" role="slider" tabindex="0"
             :aria-label="english ? 'Comparison' : 'Vergleich'" :aria-valuenow="Math.round(position)"
@@ -31,11 +32,11 @@
             @dragover.prevent="dragOver" @drop.prevent="drop">
             <div class="before-image">
               <GalleryPhoto :name="images[right].name" :alt="images[right].title" :style="scale(right)" full contain />
-              <span class="label">{{ english ? 'Before' : 'Vorher' }}</span>
+              <span class="label">{{ english ? 'Right' : 'Rechts' }}</span>
             </div>
             <div class="after-image" :style="{ clipPath: 'inset(0 ' + (100 - position) + '% 0 0)' }">
               <GalleryPhoto :name="images[left].name" :alt="images[left].title" :style="scale(left)" full contain />
-              <span class="label">{{ english ? 'After' : 'Nachher' }}</span>
+              <span class="label">{{ english ? 'Left' : 'Links' }}</span>
             </div>
             <div class="drop-highlight left" :class="{ active: target === 'left' }"></div>
             <div class="drop-highlight right" :class="{ active: target === 'right' }"></div>
@@ -60,7 +61,7 @@ import { useGallery } from './parts/gallery'
 const { english } = useGallery()
 const sources = [
   'https://www.instagram.com/p/DA9h6IKyye0/?img_index=1',
-  'http://www.luckwlt.com/',
+  null,
   'https://www.instagram.com/p/DOT6diLjFlb/?img_index=3',
   'https://www.reddit.com/r/spaceporn/comments/1mmiggy/hyperdetailed_moon_last_night_by_andrew_mccarthy/',
 ]

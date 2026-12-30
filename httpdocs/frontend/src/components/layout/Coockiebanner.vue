@@ -3,24 +3,25 @@
     class="cookie-banner"
     :class="{ open: isOpen }"
     @mouseenter="onHover"
-    @mouseleave="isHovering = false"
+    @mouseleave="onLeave"
+    @keydown.esc="closeBanner"
     ref="bannerRef"
   >
-    <button class="cookie-icon" @click.prevent="keepOpen = !keepOpen" :aria-expanded="String(isOpen)" :aria-label="langComputed === 'de' ? 'Lokale Daten' : 'Local data'">
+    <button class="cookie-icon" @click="keepOpen ? closeBanner() : keepOpen = true" :aria-expanded="String(isOpen)" :aria-label="lang === 'de' ? 'Lokale Daten' : 'Local data'">
       <span class="emoji" aria-hidden="true">🍪</span>
     </button>
 
-    <div class="cookie-text" :inert="!isOpen" role="status">
-      <template v-if="langComputed === 'de'">
+    <div class="cookie-text" :inert="!isOpen" @focusin="keepOpen = true">
+      <template v-if="lang === 'de'">
         <p>
           Deine Auswahl von Farbe und saisonalen Motiven bleibt <strong>auf deinem Gerät</strong>. Auf Wunsch merkt sich dein Browser gelesene Beiträge und Kontaktentwürfe.<br>
           Kein Tracking. Externe Ortsdaten lädst du bei Bedarf selbst.
           <RouterLink to="/datenschutz">Details</RouterLink>
         </p>
         <p class="actions">
-          <a href="#" class="clear-link" @click.prevent="clearLocal">
+          <button type="button" class="clear-link" @click="clearLocal">
             Lokale Daten löschen
-          </a>
+          </button>
         </p>
       </template>
       <template v-else>
@@ -30,9 +31,9 @@
           <RouterLink to="/privacy">Details</RouterLink>
         </p>
         <p class="actions">
-          <a href="#" class="clear-link" @click.prevent="clearLocal">
+          <button type="button" class="clear-link" @click="clearLocal">
             Clear local data
-          </a>
+          </button>
         </p>
       </template>
     </div>
@@ -40,82 +41,33 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
-const props = defineProps({
-  lang: { type: String, default: '' },
-})
-
+defineProps({ lang: { type: String, required: true } })
+const bannerRef = ref(null)
 const isHovering = ref(false)
 const keepOpen = ref(false)
-const forceClosed = ref(false)
-let closeTimer = null
-const bannerRef = ref(null)
-let outsideClickHandler = null
+const isOpen = computed(() => isHovering.value || keepOpen.value)
+let timer
 function onHover() {
-  if (matchMedia('(hover: hover)').matches) isHovering.value = true
+  clearTimeout(timer)
+  isHovering.value = matchMedia('(hover: hover)').matches
 }
-const isOpen = computed(() => !forceClosed.value && (isHovering.value || keepOpen.value))
-
-// Compute language from prop, then fall back to preferred_lang localStorage, else 'en'
-// tick to force recompute on preferred_lang_changed
-const __langTick = ref(0)
-
-const langComputed = computed(() => {
-  void __langTick.value
-  if (props.lang === 'de' || props.lang === 'en') return props.lang
-  try {
-    const pref = localStorage.getItem('preferred_lang')
-    if (pref === 'de' || pref === 'en') return pref
-  } catch (e) {}
-  return 'en'
-})
-
-onMounted(() => {
-  const onLangChanged = () => {
-    __langTick.value++
-  }
-  window.addEventListener('preferred_lang_changed', onLangChanged)
-  ;(window.__cookie_banner_onLangChanged ||= []).push(onLangChanged)
-
-  outsideClickHandler = (e) => {
-    const el = bannerRef.value
-    if (!el) return
-    if (el.contains(e.target)) return
-    keepOpen.value = false
-    isHovering.value = false
-    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null }
-    forceClosed.value = true
-    setTimeout(() => { forceClosed.value = false }, 300)
-  }
-  document.addEventListener('click', outsideClickHandler)
-})
-
+function onLeave() {
+  timer = setTimeout(() => { isHovering.value = false }, 3000)
+}
+function closeBanner() {
+  if (bannerRef.value?.contains(document.activeElement)) bannerRef.value.querySelector('button').focus()
+  isHovering.value = keepOpen.value = false
+}
+function outside(event) {
+  if (!bannerRef.value?.contains(event.target)) closeBanner()
+}
+onMounted(() => document.addEventListener('click', outside))
 onBeforeUnmount(() => {
-  const handlers = window.__cookie_banner_onLangChanged || []
-  handlers.forEach(h => window.removeEventListener('preferred_lang_changed', h))
-  window.__cookie_banner_onLangChanged = []
-  if (outsideClickHandler) {
-    document.removeEventListener('click', outsideClickHandler)
-    outsideClickHandler = null
-  }
-})
-// Manage delayed close on mouse leave (3s)
-watch(isHovering, (h) => {
-  // If we're forcing it closed, ignore hover-driven open/close changes
-  if (forceClosed.value) {
-    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null }
-    return
-  }
-  if (h) {
-    keepOpen.value = false
-    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null }
-  } else {
-    if (closeTimer) clearTimeout(closeTimer)
-    keepOpen.value = true
-    closeTimer = setTimeout(() => { keepOpen.value = false; closeTimer = null }, 3000)
-  }
+  clearTimeout(timer)
+  document.removeEventListener('click', outside)
 })
 
 function clearLocal() {
@@ -186,8 +138,8 @@ function clearLocal() {
 .cookie-text p { margin: .6rem .25rem; font-size: .9rem; line-height: 1.35; color: inherit; text-shadow: 0 1px 2px rgba(0,0,0,.6); -webkit-text-stroke: 0.2px rgba(0,0,0,.35); }
 .cookie-text code { color: inherit; opacity: .95; }
 .cookie-text a { color: inherit; text-decoration: underline; }
-.cookie-text a.clear-link { color: var(--accent-label, var(--accent-raw)); text-decoration: underline; font-weight: 600; }
-.cookie-text a.clear-link:hover { filter: brightness(1.1); }
+.cookie-text .clear-link { color: var(--accent-label, var(--accent-raw)); text-decoration: underline; font-weight: 600; }
+.cookie-text .clear-link:hover { filter: brightness(1.1); }
 .cookie-text .actions { margin-top: .25rem; }
 
 .cookie-banner.open .cookie-text {

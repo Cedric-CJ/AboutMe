@@ -2,7 +2,7 @@
   <div class="modern-gallery-3" @keydown.left.prevent="step(-1)" @keydown.right.prevent="step(1)">
     <div class="main-display">
       <button class="image-container" type="button" v-bind="swipe" aria-haspopup="dialog"
-        :aria-label="(english ? 'View full photo · ' : 'Foto vergrößern · ') + current.title" @click="expand">
+        :aria-label="(english ? 'View full photo · ' : 'Foto vergrößern · ') + current.title + ' · ' + current.description" @click="expand">
         <GalleryPhoto :key="current.name" :name="current.name" full contain />
         <span class="image-info">{{ current.title }} · {{ current.description }}</span>
       </button>

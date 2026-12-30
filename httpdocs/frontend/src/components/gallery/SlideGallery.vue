@@ -1,7 +1,7 @@
 <template>
   <div id="SlideGallery">
     <div v-for="(item, index) in localizedInfo" :key="index" class="slide" :tabindex="slideStates[index] === 'anim-out' ? -1 : 0"
-      :aria-label="item.city" @keydown.space.self.prevent="onSlideClick(index)" @keydown.enter.self="onSlideClick(index)" :class="slideStates[index]" @click="onSlideClick(index)">
+      :role="slideStates[index] === 'active' ? 'group' : 'button'" :aria-label="item.city" @keydown.space.self.prevent="onSlideClick(index)" @keydown.enter.self="onSlideClick(index)" :class="slideStates[index]" @click="onSlideClick(index)">
       <GalleryPhoto class="image" :name="item.name" :full="slideStates[index] === 'active'" />
       <FullPhotoButton v-if="slideStates[index] === 'active'" :photos="photos" :index="index" />
       <div class="overlay"></div>
@@ -15,12 +15,12 @@
           </div>
           <ul>
             <li class="country-line">
-              <img class="flag" :src="item.emblem" alt="flag" />
+              <img class="flag" :src="item.emblem" alt="" />
               <span><strong>{{ currentTexts.country }}</strong> {{ item.country }}</span>
             </li>
             <li class="population"><strong>{{ currentTexts.population }}</strong> {{ item.population }}</li>
             <li class="area"><strong>{{ currentTexts.area }}</strong> {{ item.area }}</li>
-            <li class="founded"><strong>{{ currentTexts.founded }}</strong> {{ item.founded }}</li>
+            <li v-if="item.founded" class="founded"><strong>{{ currentTexts.founded }}</strong> {{ item.founded }}</li>
             <li class="currency"><strong>{{ currentTexts.currency }}</strong> {{ item.currency }}</li>
             <li class="conversion"><strong>{{ currentTexts.conversion }}</strong> {{ item.conversion }}</li>
             <li v-if="item.density"><strong>{{ currentTexts.density }}</strong> {{ item.density }}</li>
@@ -31,14 +31,19 @@
             <li v-if="item.website"><strong>{{ currentTexts.website }}</strong> <a class="plain-link" :href="item.website" target="_blank" rel="noopener noreferrer">{{ shortUrl(item.website) }}</a></li>
             <li v-if="item.wikipedia"><strong>{{ currentTexts.wikipedia }}</strong> <a class="plain-link" :href="item.wikipedia" target="_blank" rel="noopener noreferrer">{{ shortUrl(item.wikipedia) }}</a></li>
           </ul>
-          <button type="button" class="my-2 underline" v-if="slideStates[index] === 'active' && !liveApplied[index]"
-            @click.stop="loadCity(index)">
-            {{ language === 'de' ? 'Externe Ortsdaten und Kurse laden' : 'Load external city data and rates' }}
-          </button>
+          <template v-if="slideStates[index] === 'active' && !liveApplied[index]">
+            <p class="mt-2 text-sm">{{ language === 'de'
+              ? 'Beim Laden erhält Wikidata deine IP-Adresse' + (item.code === 'EUR' ? '.' : ', für den Wechselkurs auch Frankfurter.')
+              : 'Loading shares your IP address with Wikidata' + (item.code === 'EUR' ? '.' : ' and with Frankfurter for the exchange rate.') }}</p>
+            <a class="underline text-sm" :href="language === 'de' ? '/datenschutz' : '/privacy'" target="_blank" rel="noreferrer">{{ language === 'de' ? 'Datenschutz' : 'Privacy' }}</a>
+            <button type="button" class="my-2 block underline" :disabled="pending.has(index)" @click.stop="loadCity(index)">
+              {{ pending.has(index) ? (language === 'de' ? 'Wird geladen…' : 'Loading…') : (language === 'de' ? 'Externe Ortsdaten und Kurse laden' : 'Load external city data and rates') }}
+            </button>
+          </template>
+          <p v-if="failed.has(index)" role="alert">{{ language === 'de' ? 'Einige Daten fehlen. Versuche es später erneut.' : 'Some data is unavailable. Please try again later.' }}</p>
           <div class="info-foot"><small>
-            <a v-if="item.qid" :href="`https://www.wikidata.org/wiki/${item.qid}`" target="_blank" rel="noopener noreferrer">{{ language==='en' ? 'Source: Wikidata' : 'Quelle: Wikidata' }}</a>
-            <span v-else><a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">{{ language==='en' ? 'Source: Wikidata' : 'Quelle: Wikidata' }}</a></span>
-            · <a href="https://www.frankfurter.app" target="_blank" rel="noopener noreferrer">ECB rates</a>
+            <a :href="`https://www.wikidata.org/wiki/${item.qid}`" target="_blank" rel="noopener noreferrer">{{ language==='en' ? 'Source: Wikidata' : 'Quelle: Wikidata' }}</a>
+            <template v-if="item.code !== 'EUR'"> · <a href="https://frankfurter.dev/" target="_blank" rel="noopener noreferrer">{{ language === 'de' ? 'EZB-Kurse' : 'ECB rates' }}</a></template>
           </small></div>
         </div>
       </div>
@@ -47,7 +52,7 @@
   </div>
 </template>
 <script setup>
-import { ref, computed, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, onBeforeUnmount } from 'vue'
 import GalleryPhoto from './parts/GalleryPhoto.vue'
 import FullPhotoButton from './parts/FullPhotoButton.vue'
 const emit = defineEmits(['detail'])
@@ -60,43 +65,46 @@ const route = useRoute()
 const language = computed(() => route.name === 'en-gallery' ? 'en' : 'de')
 const currentTexts = computed(() => language.value === 'en' ? {
   currentTitle: 'City information',
-  country: 'Country:', founded: 'Founded:', population: 'Population:', area: 'Area:', currency: 'Currency:', conversion: 'Exchange rate:',
+  country: 'Country:', founded: 'Inception according to Wikidata:', population: 'Population:', area: 'Area:', currency: 'Currency:', conversion: 'Exchange rate:',
   density: 'Density:', region: 'Region:', timezone: 'Time zone:', coordinates: 'Coordinates:', elevation: 'Elevation:', website: 'Website:', wikipedia: 'Wikipedia:'
 } : {
   currentTitle: 'Ortsinformationen',
-  country: 'Land:', founded: 'Gegründet:', population: 'Einwohner:', area: 'Fläche:', currency: 'Währung:', conversion: 'Wechselkurs:',
-  density: 'Bevölkerungsdichte:', region: 'Region:', timezone: 'Zeitzone:', coordinates: 'Koordinaten:', elevation: 'Höhe:', website: 'Webseite:', wikipedia: 'Wikipedia:'
+  country: 'Land:', founded: 'Gründungsjahr laut Wikidata:', population: 'Einwohner:', area: 'Fläche:', currency: 'Währung:', conversion: 'Wechselkurs:',
+  density: 'Bevölkerungsdichte:', region: 'Region:', timezone: 'Zeitzone:', coordinates: 'Koordinaten:', elevation: 'Höhe:', website: 'Website:', wikipedia: 'Wikipedia:'
 })
-// Base data (fallbacks). Live data may overwrite some fields when a slide opens
+// Dated local figures from the linked Wikidata entries. Tokyo refers to the prefecture.
 const info = ref([
-  { city: 'Alanya', country: 'Türkei', population: '300.000', founded: '1221 n. Chr.', area: '1500km²', currency: 'Türkische Lira', conversion: '—', name: 'Alanya', emblem: turkey, region: '', timezone: '', coordinates: '', elevation: '', website: '', qid: '', density: '', wikipedia: '' },
-  { city: 'Drehna', country: 'Deutschland', population: '271', founded: '18. Jahrhundert', area: '20km²', currency: 'Euro', conversion: '—', name: 'Schloss_Fürstlich_Drehna', emblem: deutschland, region: '', timezone: '', coordinates: '', elevation: '', website: '', qid: '', density: '', wikipedia: '' },
-  { city: 'Side', country: 'Türkei', population: '15.000', founded: '150 v. Chr.', area: '2300km²', currency: 'Türkische Lira', conversion: '—', name: 'Side', emblem: turkey, region: '', timezone: '', coordinates: '', elevation: '', website: '', qid: '', density: '', wikipedia: '' },
-  { city: 'Tokyo', country: 'Japan', population: '—', founded: '1603 n. Chr.', area: '—', currency: 'Japanische Yen', conversion: '—', name: 'Tokyostore', emblem: tokyoflagge, region: '', timezone: '', coordinates: '', elevation: '', website: '', qid: '', density: '', wikipedia: '' }
+  { city: 'Alanya', name: 'Alanya', emblem: turkey, qid: 'Q171810', code: 'TRY', people: 364180, year: 2022, km2: 1598.51 },
+  { city: 'Fürstlich Drehna', name: 'Schloss_Fürstlich_Drehna', emblem: deutschland, qid: 'Q1483579', code: 'EUR', km2: 20.85 },
+  { city: 'Side', name: 'Side', emblem: turkey, qid: 'Q152405', code: 'TRY', people: 13596, year: 2021 },
+  { city: 'Tokyo', name: 'Tokyostore', emblem: tokyoflagge, qid: 'Q1490', code: 'JPY', people: 14264798, year: 2022, km2: 2194.05 }
 ])
-const photos = computed(() => info.value.map(item => ({ name: item.name, title: item.city })))
 const localizedInfo = computed(() => {
-  if (language.value === 'en') {
-    return info.value.map(item => {
-      const founded = item.founded.replace('n. Chr.', 'AD').replace('v. Chr.', 'BC')
-      let country = item.country
-      if (country === 'Türkei') country = 'Turkey'
-      if (country === 'Deutschland') country = 'Germany'
-      let currency = item.currency
-      if (currency === 'Türkische Lira') currency = 'Turkish Lira'
-      if (currency === 'Japanische Yen') currency = 'Japanese Yen'
-      let conversion = item.conversion.replace(',', '.')
-      return { ...item, founded, country, currency, conversion }
-    })
-  }
-  return info.value
+  const en = language.value === 'en'
+  const nf = new Intl.NumberFormat(language.value)
+  return info.value.map(item => ({
+    ...item,
+    city: item.code === 'JPY' ? (en ? 'Tokyo Prefecture' : 'Präfektur Tokio') : item.city,
+    country: { TRY: en ? 'Turkey' : 'Türkei', EUR: en ? 'Germany' : 'Deutschland', JPY: 'Japan' }[item.code],
+    currency: new Intl.NumberFormat(language.value, { style:'currency', currency:item.code, currencyDisplay:'name' })
+      .formatToParts(1).find(part => part.type === 'currency').value,
+    conversion: item.conversion || '—',
+    population: item.population || (item.people ? nf.format(item.people) + ' (' + item.year + ')' : '—'),
+    area: item.area || (item.km2 ? nf.format(item.km2) + ' km²' : '—')
+  }))
 })
+const photos = computed(() => localizedInfo.value.map(item => ({ name: item.name, title: item.city })))
 const slideStates = ref(info.value.map(() => 'anim-in'))
 // Holds dynamic data fetched per city
 const controller = new AbortController()
-const pending = new Set()
+const pending = reactive(new Set())
+const failed = reactive(new Set())
 onBeforeUnmount(() => controller.abort())
-const request = url => fetch(url, { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+async function request(url) {
+  const response = await fetch(url, { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+  if (!response.ok) throw new Error('Data unavailable')
+  return response.json()
+}
 const liveApplied = ref(info.value.map(() => false))
 function onSlideClick(index){
   if (slideStates.value[index] !== 'active' && !slideStates.value.some(s => s === 'active')) {
@@ -108,7 +116,12 @@ function onSlideClick(index){
 function loadCity(index) {
   if (liveApplied.value[index] || pending.has(index)) return
   pending.add(index)
-  fetchLiveData(index).finally(() => pending.delete(index))
+  failed.delete(index)
+  Promise.allSettled([fetchLiveData(index), fetchExchangeRate(index)]).then(results => {
+    pending.delete(index)
+    if (results.every(result => result.status === 'fulfilled')) liveApplied.value[index] = true
+    else failed.add(index)
+  })
 }
 function onClose(index){
   slideStates.value[index] = 'last-viewed'
@@ -116,105 +129,27 @@ function onClose(index){
   emit('detail', false)
 }
 
-// --- Live data (Wikidata) ---
-// Mapping of city to Wikidata Q-ID (expandable)
-const wikidataIds = {
-  'Tokyo': 'Q1490',
-  'Alanya': 'Q171810',
-  'Side': 'Q152405',
-  'Drehna': 'Q52151453'
-}
-
-async function fetchLiveData(index){
-  try{
-    const city = info.value[index]?.city
-    const qid = wikidataIds[city]
-    if (!qid) return
-    const url = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qid}&props=claims|labels|sitelinks/urls&format=json&origin=*`
-    const res = await request(url)
-    if (!res.ok) { console.warn('Wikidata fetch failed for', city, qid); return }
-    const data = await res.json()
-    const entity = data?.entities?.[qid]
-    if (!entity) return
-    // store qid for source link
-    info.value[index].qid = qid
-
-    // Helpers
-    const getClaim = (p) => entity?.claims?.[p]?.[0]?.mainsnak?.datavalue?.value
-    const formatNumber = (n) => {
-      try{ const num = typeof n === 'number' ? n : parseFloat(n); return isFinite(num) ? new Intl.NumberFormat(language.value==='en'?'en':'de').format(num) : null }catch{return null}
-    }
-
-    // Population (P1082) - pick most recent
-    let pop = null
-    const pops = (entity?.claims?.P1082||[]).sort((a,b)=>{
-      const ta = a?.qualifiers?.P585?.[0]?.datavalue?.value?.time || ''
-      const tb = b?.qualifiers?.P585?.[0]?.datavalue?.value?.time || ''
-      return tb.localeCompare(ta)
-    })
-    if (pops[0]?.mainsnak?.datavalue?.value?.amount){
-      pop = pops[0].mainsnak.datavalue.value.amount
-    }
-
-    // Area (P2046) square kilometres if unit is Q712226 (square kilometre) or fallback
-    let area = null
-    const areaClaim = entity?.claims?.P2046?.[0]?.mainsnak?.datavalue?.value
-    if (areaClaim?.amount){
-      const unit = String(areaClaim?.unit||'')
-      const amt = parseFloat(areaClaim.amount)
-      if (unit.endsWith('/Q712226')){ // square kilometre
-        area = amt
-      } else {
-        area = amt // leave as-is
-      }
-    }
-
-    // Inception (P571) -> founded year
-    let founded = null
-    const inception = entity?.claims?.P571?.[0]?.mainsnak?.datavalue?.value?.time
-    if (inception){
-      // time format like "+1603-00-00T00:00:00Z"
-      const m = String(inception).match(/([0-9]{3,4})/)
-      if (m) founded = m[1]
-    }
-
-    // Currency (P38) -> label
-    let currency = null
-    const currId = entity?.claims?.P38?.[0]?.mainsnak?.datavalue?.value?.id
-    if (currId){
-      const curl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${currId}&props=labels&format=json&origin=*`
-      const cres = await request(curl)
-      if (cres.ok){
-        const cdata = await cres.json()
-        const labels = cdata?.entities?.[currId]?.labels
-        currency = labels?.[language.value==='en'?'en':'de']?.value || labels?.en?.value || null
-      }
-    }
-
-    // Region (P131) -> label
-    let region = null
-    const regId = entity?.claims?.P131?.[0]?.mainsnak?.datavalue?.value?.id
-    if (regId){
-      const rurl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${regId}&props=labels&format=json&origin=*`
-      const rres = await request(rurl)
-      if (rres.ok){
-        const rdata = await rres.json()
-        const rlabels = rdata?.entities?.[regId]?.labels
-        region = rlabels?.[language.value==='en'?'en':'de']?.value || rlabels?.en?.value || null
-      }
-    }
-
-    // Time zone (P421) -> label
-    let timezone = null
-    const tzId = entity?.claims?.P421?.[0]?.mainsnak?.datavalue?.value?.id
-    if (tzId){
-      const tzurl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${tzId}&props=labels&format=json&origin=*`
-      const tzres = await request(tzurl)
-      if (tzres.ok){
-        const tzdata = await tzres.json()
-        const tzlabels = tzdata?.entities?.[tzId]?.labels
-        timezone = tzlabels?.[language.value==='en'?'en':'de']?.value || tzlabels?.en?.value || null
-      }
+async function fetchLiveData(index) {
+    const item = info.value[index]
+    const api = 'https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*'
+    const data = await request(api + '&props=claims|sitelinks&ids=' + item.qid)
+    const entity = data?.entities?.[item.qid]
+    if (!entity?.claims) throw new Error('No city data')
+    const getClaim = p => entity.claims[p]?.[0]?.mainsnak?.datavalue?.value
+    const formatNumber = n => new Intl.NumberFormat(language.value).format(Number(n))
+    const date = claim => claim.qualifiers?.P585?.[0]?.datavalue?.value?.time || ''
+    const latest = (entity.claims.P1082 || []).filter(c => c.rank !== 'deprecated' && date(c))
+      .sort((a,b) => date(b).localeCompare(date(a)))[0]
+    const pop = Number(latest?.mainsnak?.datavalue?.value?.amount)
+    const areaClaim = getClaim('P2046')
+    const area = areaClaim?.unit?.endsWith('/Q712226') ? Number(areaClaim.amount) : NaN
+    if (Number.isFinite(pop)) item.population = formatNumber(pop) + ' (' + date(latest).slice(1,5) + ')'
+    if (area > 0) item.area = formatNumber(area) + ' km²'
+    if (Number.isFinite(pop) && area > 0) item.density = formatNumber(Math.round(pop / area)) + ' / km²'
+    const inception = getClaim('P571')
+    const year = /^([+-])(\d+)-/.exec(inception?.time)
+    if (year && inception.precision >= 9) {
+      item.founded = Number(year[2]) + (year[1] === '-' ? (language.value === 'de' ? ' v. Chr.' : ' BC') : '')
     }
 
     // Coordinates (P625)
@@ -228,7 +163,7 @@ async function fetchLiveData(index){
     // Elevation (P2044)
     let elevation = null
     const elev = entity?.claims?.P2044?.[0]?.mainsnak?.datavalue?.value
-    if (elev?.amount){
+    if (elev?.unit?.endsWith('/Q11573')){
       const meters = parseFloat(elev.amount)
       if (isFinite(meters)) elevation = `${Math.round(meters)} m`
     }
@@ -236,20 +171,7 @@ async function fetchLiveData(index){
     // Website (P856)
     let website = null
     const web = entity?.claims?.P856?.[0]?.mainsnak?.datavalue?.value
-    if (typeof web === 'string' && /^https?:\/\//i.test(web)) website = web
-
-    // Country (P17) -> label
-    let countryLabel = null
-    const countryId = entity?.claims?.P17?.[0]?.mainsnak?.datavalue?.value?.id
-    if (countryId){
-      const curlCountry = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${countryId}&props=labels&format=json&origin=*`
-      const cresCountry = await request(curlCountry)
-      if (cresCountry.ok){
-        const cdata = await cresCountry.json()
-        const clabels = cdata?.entities?.[countryId]?.labels
-        countryLabel = clabels?.[language.value==='en'?'en':'de']?.value || clabels?.en?.value || null
-      }
-    }
+    if (typeof web === 'string' && /^https:\/\//i.test(web)) website = web
 
     // Wikipedia sitelink
     let wikipedia = null
@@ -263,38 +185,16 @@ async function fetchLiveData(index){
     }
     wikipedia = mkWikiUrl(sitePreferred) || mkWikiUrl('dewiki') || mkWikiUrl('enwiki') || null
 
-    // Apply updates to the visible data
-    let applied = false
-    if (pop){ info.value[index].population = formatNumber(pop); applied = true }
-    if (area){ info.value[index].area = `${formatNumber(area)}km²`; applied = true }
-    if (founded){
-      info.value[index].founded = language.value==='en' ? `${founded} AD` : `${founded} n. Chr.`
-      applied = true
+    Object.assign(item, { coordinates, elevation, website, wikipedia })
+    const region = getClaim('P131')?.id
+    const timezone = getClaim('P421')?.id
+    const ids = [region, timezone].filter(id => /^Q[0-9]+$/.test(id))
+    if (ids.length) {
+      const result = await request(api + '&props=labels&languages=de|en&ids=' + ids.join('|'))
+      const label = id => result.entities[id]?.labels[language.value]?.value
+      item.region = label(region)
+      item.timezone = label(timezone)
     }
-    if (currency){ info.value[index].currency = currency; applied = true }
-    if (countryLabel){ info.value[index].country = countryLabel; applied = true }
-    if (region){ info.value[index].region = region; applied = true }
-    if (timezone){ info.value[index].timezone = timezone; applied = true }
-    if (coordinates){ info.value[index].coordinates = coordinates; applied = true }
-    if (elevation){ info.value[index].elevation = elevation; applied = true }
-    if (website){ info.value[index].website = website; applied = true }
-    if (wikipedia){ info.value[index].wikipedia = wikipedia; applied = true }
-
-    // Density (population per km²)
-    try{
-      const popNum = pop != null ? parseFloat(pop) : NaN
-      const areaNum = typeof area === 'number' ? area : NaN
-      if (isFinite(popNum) && isFinite(areaNum) && areaNum > 0){
-        const d = popNum / areaNum
-        const dStr = new Intl.NumberFormat(language.value==='en'?'en':'de', { maximumFractionDigits: 0 }).format(d) + ' / km²'
-        info.value[index].density = dStr
-        applied = true
-      }
-    }catch{/* ignore */}
-    if (applied) liveApplied.value[index] = true
-    // Fetch dynamic exchange rate vs EUR
-    await fetchExchangeRate(index)
-  }catch{/* ignore */}
 }
 
 // Display helper: make long URLs shorter for display while keeping them clickable
@@ -308,41 +208,16 @@ function shortUrl(u){
   }catch{ return u }
 }
 
-function currencyCodeFromLabel(label, index){
-  const l = String(label||'').toLowerCase()
-  const country = String(info.value[index]?.country || '').toLowerCase()
-  // Heuristics for TRY
-  if (l.includes('turkish') || l.includes('türk') || l.includes('lira') || l.includes('lira') || l.includes('try') || country.includes('türkei') || country.includes('turkey')) return 'TRY'
-  // Common others
-  if (l.includes('yen') || l.includes('japan')) return 'JPY'
-  if (l.includes('euro') || l.includes('eur')) return 'EUR'
-  return null
-}
-
-async function fetchExchangeRate(index){
-  try{
-    const label = info.value[index]?.currency
-    const code = currencyCodeFromLabel(label, index)
-    if (!code) return
-    if (code === 'EUR'){ info.value[index].conversion = '1€ = 1€'; return }
-    // Try exchangerate.host (ECB) first
-    const url1 = `https://api.exchangerate.host/latest?base=EUR&symbols=${code}`
-    const res1 = await request(url1)
-    let rate = null
-    if (res1.ok){ const data1 = await res1.json(); rate = data1?.rates?.[code] }
-    // Fallback: frankfurter.app (ECB)
-    if (!rate){
-      const url2 = `https://api.frankfurter.app/latest?from=EUR&to=${code}`
-      const res2 = await request(url2)
-      if (res2.ok){ const data2 = await res2.json(); rate = data2?.rates?.[code] }
-    }
-    if (rate){
-      const formatted = new Intl.NumberFormat(language.value==='en'?'en':'de', { maximumFractionDigits: 2 }).format(rate)
-      info.value[index].conversion = `1€ = ${formatted} ${code}`
-    } else {
-      info.value[index].conversion = language.value==='en' ? 'N/A' : 'k. A.'
-    }
-  }catch{/* ignore */}
+async function fetchExchangeRate(index) {
+  const item = info.value[index]
+  if (item.code === 'EUR') {
+    item.conversion = '1 € = 1 €'
+    return
+  }
+  const [quote] = await request('https://api.frankfurter.dev/v2/rates?base=EUR&providers=ECB&quotes=' + item.code)
+  if (quote?.quote !== item.code || !Number.isFinite(quote.rate)) throw new Error('No exchange rate')
+  const rate = new Intl.NumberFormat(language.value, { maximumFractionDigits: 2 }).format(quote.rate)
+  item.conversion = `1 € = ${rate} ${item.code} (${quote.date})`
 }
 </script>
 <style scoped>
@@ -365,7 +240,7 @@ async function fetchExchangeRate(index){
 
 .content .city-info .info-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px }
 .content .city-info .live-title{ margin:0 0 6px 0; font-size:1.1em; font-weight:700; letter-spacing:.2px }
-.content .city-info .live-badge{ font-size:.75em; padding:.2em .5em; border-radius:999px; background: rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .15); color: var(--accent-raw, var(--accent-default, #f0c33c)); border:1px solid rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .35) }
+.content .city-info .live-badge{ font-size:.75em; padding:.2em .5em; border-radius:999px; background: rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .15); color: var(--accent-label); border:1px solid rgba(var(--accent-rgb, var(--accent-rgb-default, 240,195,60)), .35) }
 .content .city-info ul{ list-style:none; padding:0; margin:0 }
 .content .city-info li{ position:relative; margin:.2rem 0; text-align:left; opacity:0; transform:translateX(-20px); transition:opacity .3s ease, transform .3s ease; overflow-wrap: anywhere }
 .content .city-info .country-line{ display:flex; align-items:center; gap:.5rem; margin-top:.15rem }

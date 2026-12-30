@@ -1,11 +1,6 @@
 User-agent: *
 Disallow: /api/
 Disallow: /app/
-Disallow: /impressum
-Disallow: /datenschutz
-Disallow: /privacy
-Disallow: /publisher
-Disallow: /legal-gate
 Disallow: /Blog/*.mp4
 Disallow: /Blog/*.gif
 Sitemap: https://specialcode.de/sitemap.xml

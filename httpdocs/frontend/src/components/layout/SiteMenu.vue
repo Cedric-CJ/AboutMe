@@ -38,7 +38,7 @@
             {{ english ? 'Language' : 'Sprache' }}
             <span><img :src="english ? flagDe : flagEn" alt="">{{ english ? 'Deutsch' : 'English' }}</span>
           </button>
-          <div class="colors" role="group" :aria-label="english ? 'Accent color' : 'Akzentfarbe'">
+          <div class="colors" role="group" :aria-label="english ? 'Accent colour' : 'Akzentfarbe'">
             <button type="button" v-for="[color, de, en, hex] in colors" :key="color" :aria-label="english ? en : de"
               :aria-pressed="theme.activeAccent === hex"
               :style="{ '--swatch': hex }" @click="theme.setAccent(color)"/>
@@ -100,7 +100,7 @@ watch(() => route.fullPath, () => panel.value?.close())
 <style scoped>
 .menubutton, .dismiss {
   width: 48px; height: 48px; display: grid; place-items: center;
-  background: #0a1623eb; border-radius: 50%; color: var(--accent-raw);
+  background: #0a1623eb; border-radius: 50%; color: var(--accent-label);
 }
 .menubutton { position: fixed; top: max(14px,env(safe-area-inset-top)); left: 16px; z-index: 310 }
 dialog {
@@ -127,7 +127,7 @@ dialog::backdrop { background: #020910a6; animation: dim .22s ease-out }
 .menu-links > * { font-size: 1.05rem; font-weight: 600; border-radius: 10px }
 .menu-links a svg { opacity:.5 }
 .menu-links a:hover { background:#ffffff0b }
-.menu-links .router-link-active { background:rgba(var(--accent-rgb),.1); color:var(--accent-raw) }
+.menu-links .router-link-active { background:rgba(var(--accent-rgb),.1); color:var(--accent-label) }
 .menu-links .contact { margin-top:10px; background:var(--accent-raw); color:var(--accent-text) }
 .preferences { margin-top:22px; border-top:1px solid #ffffff20; padding-top:12px; color:#c3d2e0; font-size:.94rem }
 .lang-btn span { display:flex; align-items:center; gap:8px; color:white }

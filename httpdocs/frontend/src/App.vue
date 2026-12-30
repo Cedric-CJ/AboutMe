@@ -36,7 +36,7 @@
 </template>
 
 <script setup>
-import { provide, defineAsyncComponent, computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import { nextTick, provide, defineAsyncComponent, computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import Footer from './components/layout/Footer.vue'
 import BackToTop from './components/layout/BackToTop.vue'
@@ -92,7 +92,9 @@ function updateSeason() {
 
 const showContact = ref(false)
 const contactPrefill = ref(null)
+let contactTrigger
 function onContactOverlay(event) {
+  contactTrigger = document.activeElement
   contactPrefill.value = event?.detail || null
   showContact.value = true
 }
@@ -107,13 +109,10 @@ onBeforeUnmount(() => {
   clearTimeout(midnight)
   window.removeEventListener('open_contact_overlay', onContactOverlay)
 })
-watch(currentLang, lang => {
-  window.dispatchEvent(new Event('preferred_lang_changed'))
-}, { immediate: true })
-
 function closeContactOverlay(){
   showContact.value = false
   contactPrefill.value = null
+  nextTick(() => contactTrigger?.focus({ preventScroll: true }))
 }
 </script>
 

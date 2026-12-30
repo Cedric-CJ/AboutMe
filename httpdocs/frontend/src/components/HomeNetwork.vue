@@ -100,7 +100,7 @@ dialog::backdrop { background:#020910c9 }
 .details strong { font-weight:500; color:var(--wire) }
 .details p { margin:16px 0 22px; line-height:1.6 }
 .details a { min-height:46px; border-top:1px solid #ffffff20; color:white; font-size:.94rem; padding:8px 0 }
-.details a:hover, .details a span { color:var(--accent-raw) }
+.details a:hover, .details a span { color:var(--accent-label) }
 @media (max-width:710px) {
   .nodes { grid-template-columns:repeat(2,minmax(0,1fr)) }
 }

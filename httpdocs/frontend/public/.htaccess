@@ -8,7 +8,10 @@ ServerSignature Off
 DirectoryIndex index.html
 
 <IfModule mod_headers.c>
-  Header always set Content-Security-Policy "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://www.wikidata.org https://api.exchangerate.host https://api.frankfurter.app https://api.frankfurter.dev"
+  <If "%{THE_REQUEST} =~ m#^[A-Z]+ +/(impressum|publisher|datenschutz|privacy|legal-gate)/?[? ]#i">
+    Header always set X-Robots-Tag "noindex"
+  </If>
+  Header always set Content-Security-Policy "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https://www.wikidata.org https://api.frankfurter.dev"
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "DENY"
   Header always set Referrer-Policy "same-origin"
@@ -31,6 +34,7 @@ DirectoryIndex index.html
   RewriteRule ^api(/|$) - [L]
   RewriteRule ^leistungen/?$ / [R=302,L,NC]
   RewriteRule ^services?/?$ /en [R=302,L,NC]
+  RewriteRule ^Blog/Vespa\.gif$ /Blog/Vespa.mp4 [R=301,L]
   RewriteRule ^gallerie/?$ /galerie [R=301,L]
   RewriteRule ^blog/de/?$ /blog [R=301,L]
   RewriteCond %{REQUEST_FILENAME} !-f

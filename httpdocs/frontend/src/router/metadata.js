@@ -1,8 +1,15 @@
+const legalPages = {
+  'de-impressum': ['Impressum', 'Anbieter, Kontaktdaten und redaktionelle Verantwortung für Specialcode.de.'],
+  'en-publisher': ['Legal notice', 'Provider, contact details and editorial responsibility for Specialcode.de.'],
+  'de-datenschutz': ['Datenschutzerklärung', 'Wie ich Daten beim Besuch der Website und bei Kontaktanfragen verarbeite und welche Rechte du hast.'],
+  'en-privacy': ['Privacy notice', 'How I handle your data when you browse the site or contact me, and how to exercise your rights.']
+}
+
 const pages = {
   'de-order': ['Interaktive Bestellprüfung', 'Prüfe eine Auftragsbestätigung aus meiner Bachelorarbeit. Ändere Stückzahl, Preis und Norm und bereite eine Rückfrage vor.'],
   'en-order': ['Interactive order check', 'Review a supplier confirmation from my thesis. Change the quantity, price and standard and draft a question.'],
-  'de-home': ['Prozessautomatisierung mit Cedric Arnhold', 'Ich bin Cedric Arnhold. Ich helfe kleinen Betrieben, Abläufe zu analysieren und Möglichkeiten zur Prozessautomatisierung zu erkennen. Auch bei Fragen zu IT, Sicherheit, Datenschutz und deiner Website bin ich eine erste Anlaufstelle.'],
-  'en-home': ['Process automation with Cedric Arnhold', 'I’m Cedric Arnhold. I help small businesses work out which parts of a process they could automate. I’m also a first point of contact for questions about IT, security, privacy and your website.'],
+  'de-home': ['Prozessautomatisierung mit Cedric Arnhold', 'Ich bin Cedric Arnhold. Ich helfe kleinen Betrieben herauszufinden, welche Arbeitsschritte sie automatisieren können. Du kannst mich auch zu IT-Sicherheit, Datenschutz und deiner Website fragen.'],
+  'en-home': ['Process automation with Cedric Arnhold', 'I’m Cedric Arnhold. I help small businesses work out which tasks they could automate. You can also ask me about IT security, privacy and your website.'],
   'de-about': ['Über Cedric Arnhold', 'Ich arbeite als Fachinformatiker für Systemintegration an der Biobank Tübingen und habe Wirtschaftsinformatik an der HTW Berlin studiert.'],
   'en-about': ['About Cedric Arnhold', 'I work in IT systems integration at Biobank Tübingen and hold a degree in Business Informatics from HTW Berlin.'],
   'de-gallery': ['Fotogalerie', 'Acht interaktive Fotogalerien mit Reisebildern, Tieren und Mondaufnahmen.'],
@@ -17,11 +24,11 @@ export function updateMetadata(route, router) {
   const name = String(route.name)
   const lang = name.startsWith('en-') ? 'en' : 'de'
   document.documentElement.lang = lang
-  const page = pages[name]
+  const page = pages[name] || legalPages[name]
   document.title = page ? page[0] + ' · Specialcode.de' : 'Specialcode.de · Cedric Arnhold'
   document.querySelector('meta[name="description"]').content = page?.[1] || ''
   document.head.querySelectorAll('link[rel="canonical"],link[hreflang],meta[name="robots"]').forEach(el => el.remove())
-  if (!page) {
+  if (!page || legalPages[name]) {
     const meta = document.createElement('meta')
     meta.name = 'robots'
     meta.content = 'noindex'

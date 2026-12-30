@@ -1,6 +1,6 @@
 <template>
   <section class="max-w-3xl mx-auto glass-card p-6 text-sm leading-6 text-zinc-200">
-    <h1 class="text-white text-2xl font-semibold mb-4">{{ en ? 'Publisher information' : 'Impressum' }}</h1>
+    <h1 class="text-white text-2xl font-semibold mb-4">{{ en ? 'Legal notice' : 'Impressum' }}</h1>
     <h2 class="text-white font-medium mt-6 mb-2">{{ en ? 'Provider under section 5 DDG' : 'Anbieter gemäß § 5 DDG' }}</h2>
     <address class="not-italic">
       Cedric Jon Arnhold<br>

@@ -11,7 +11,7 @@ export function networkGroups(english) {
       id: 'access', heading: t('Zugriff', 'Access'), items: [
         {
           icon: 'phone', title: t('Handys', 'Phones'), note: 'Immich',
-          detail: t('Android und iPhone laden neue Bilder über die Immich App auf den Raspberry Pi. Dort verwaltet Immich die Aufnahmen zusammen mit meinem bisherigen Fotoarchiv.',
+          detail: t('Android und iPhone laden neue Bilder über die Immich-App auf den Raspberry Pi. Dort verwaltet Immich die Aufnahmen zusammen mit meinem bisherigen Fotoarchiv.',
             'Android and iPhone upload new photos to the Raspberry Pi through the Immich app. Immich shows them alongside my existing photo archive.'),
           links: [mobile]
         },
